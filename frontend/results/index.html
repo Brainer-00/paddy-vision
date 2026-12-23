@@ -1,0 +1,165 @@
+<div class="intro">
+  <div class="kicker">Held-out benchmark &nbsp; / &nbsp; Seed 42</div>
+  <h1>Accuracy or <em>speed?</em></h1>
+  <p>
+    ResNet50 got 796 of 826 photographs right. DBLA-MobileNetV2 got 748 right and ran 4.02 times as fast
+    on the benchmark CPU.
+  </p>
+</div>
+<section id="benchmark">
+  <div class="chart">
+    <div class="actions" id="metrics">
+      <button data-key="accuracy" aria-pressed="true">Accuracy</button
+      ><button data-key="macro_f1">Macro F1</button><button data-key="median_cpu_ms">CPU time</button
+      ><button data-key="model_file_bytes">File size</button>
+    </div>
+    <div id="bars" aria-live="polite"></div>
+    <p id="meaning"></p>
+  </div>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>A · ResNet50</th>
+          <th>B · DBLA-MobileNetV2</th>
+        </tr>
+      </thead>
+      <tbody id="benchmark-rows"></tbody>
+    </table>
+  </div>
+  <p>
+    Inference-only Keras files, decimal MB. Estimated FLOPs count convolution and dense multiplications
+    and additions. Traced FP32 forward passes used one image, 10 warmups and 50 timed calls on an Intel
+    Xeon 2.00 GHz CPU with two intra- and inter-op threads. Decoding, preprocessing and network time are
+    excluded.
+  </p>
+</section>
+<section class="chapter">
+  <div class="kicker">Protocol</div>
+  <h2>One dataset, <em>one split.</em></h2>
+  <div class="pair">
+    <div>
+      <h3>Set the comparison</h3>
+      <p>
+        We selected 5,555 <a href="/research/#references">Paddy Doctor</a> images. Removing 45 duplicates
+        and quarantining two ambiguous samples left 5,508. Similar images were grouped before splitting.
+        Both models used identical samples, labels and metrics.
+      </p>
+      <div class="split" aria-hidden="true"></div>
+      <p>3,856 train · 826 validation · 826 test</p>
+    </div>
+    <div>
+      <h3>Train and select</h3>
+      <p>
+        224 × 224 RGB, bilinear resize, training-only horizontal flips and rotations up to 21.6°. Each
+        ImageNet backbone uses its own normalization.
+      </p>
+      <p>
+        Colab T4, TensorFlow 2.21, Adam, batch 16. Ten head epochs at 10⁻⁴, then 15 at 10⁻⁵ with the
+        final 30 backbone layers eligible except batch normalization. Lowest validation cross-entropy
+        selected fine-tuning epochs 10 and 13 for A and B.
+      </p>
+    </div>
+  </div>
+</section>
+<section class="chart">
+  <div class="kicker">Training history &nbsp; / &nbsp; 25 epochs</div>
+  <h3>Validation cross-entropy</h3>
+  <p>
+    Lower values mean the model assigned more probability to the correct labels on average. Move the
+    slider to inspect each epoch. The dotted line marks the start of fine-tuning.
+  </p>
+  <svg
+    id="learning"
+    viewBox="0 0 640 230"
+    role="img"
+    aria-label="Validation cross-entropy by epoch for both networks"
+  ></svg>
+  <input type="range" id="epoch" aria-label="Inspect training epoch" min="1" max="25" value="20" />
+  <output id="reading" for="epoch"></output>
+  <p>
+    Selected minima &nbsp;·&nbsp; A 0.1008 at epoch 20 &nbsp;·&nbsp; B 0.1787 at epoch 23. The selection
+    metric excludes the L2 penalty used during DBLA training.
+  </p>
+</section>
+<section class="chapter">
+  <div class="kicker">Error analysis</div>
+  <h2>Where do they <em>disagree?</em></h2>
+  <p>
+    Rows show the actual class. Columns show the prediction. Select a cell to inspect a count or switch
+    to percentages within each row.
+  </p>
+  <button class="link" id="normalize" aria-pressed="false">Show row percentages</button>
+  <div id="matrices" class="pair"></div>
+  <p id="detail" aria-live="polite">
+    DBLA classified 14 brown spot images as tungro and 12 as leaf blast. Both models had their lowest
+    recall on brown spot.
+  </p>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Condition</th>
+          <th>Support</th>
+          <th>A · Precision / Recall / F1</th>
+          <th>B · Precision / Recall / F1</th>
+        </tr>
+      </thead>
+      <tbody id="classes"></tbody>
+    </table>
+  </div>
+  <h3>Paired evidence</h3>
+  <p>
+    Both were correct on 738 images. Only A was correct on 58, only B on 10 and neither on 20. The 5.81
+    percentage point accuracy lead has a 95% interval of +3.87 to +7.89 points across 2,000 paired,
+    class-stratified bootstrap samples of 747 image groups. Macro F1 lead interval, +4.34 to +9.02
+    points.
+  </p>
+  <p>
+    Exact image-level McNemar p ≈ 2.36 × 10⁻⁹ assumes independent pairs. Related photos may violate that
+    assumption. These intervals describe this run and dataset only.
+  </p>
+</section>
+<section class="chapter">
+  <div class="kicker">Interpretation</div>
+  <h2>Against the <em>papers.</em></h2>
+  <div class="pair">
+    <article class="feature">
+      <div class="kicker">A · ResNet50 &nbsp; / &nbsp; ≈ −2.63 points</div>
+      <h3>≈99% → 96.37%</h3>
+      <p>
+        We retained the notebook’s flattened dense head and changed five outputs to four. The selected
+        paper used Gaussian and Canny processing. Our shared RGB protocol preserved color information and
+        changed the inputs.
+      </p>
+    </article>
+    <article class="feature">
+      <div class="kicker">B · DBLA &nbsp; / &nbsp; −7.74 points</div>
+      <h3>98.30% → 90.56%</h3>
+      <p>
+        We used four imbalanced classes, a shorter shared schedule and independent weights. The public
+        notebook topology gave 3.47M parameters versus the reported 3.28M. One fewer output cannot
+        explain that difference alone.
+      </p>
+    </article>
+  </div>
+  <h3>Conclusion and limits</h3>
+  <p>
+    Choose A when the priority is accuracy on this test set. B uses about one fourteenth of the storage
+    and may fit tighter hardware budgets. The original datasets, splits and protocols differ, so the
+    score gaps cannot isolate the effects of individual design choices.
+  </p>
+  <p>
+    We tested one seed and one dataset. Plant identity, capture conditions and site dependence remain
+    uncertain. Neither a field deployment nor a physical edge-device test was part of this experiment. A
+    confident classification can still be wrong.
+  </p>
+  <div class="actions">
+    <a class="primary" href="/lab/">Test a photograph <i data-lucide="arrow-up-right"></i></a
+    ><a class="link" href="https://github.com/Brainer-00/paddy-vision/tree/main/results/benchmark-v2"
+      >Audit evidence <i data-lucide="arrow-up-right"></i
+    ></a>
+  </div>
+</section>
+<script type="module" src="/src/results.js"></script>

@@ -1,5 +1,9 @@
 FROM node:22-bookworm-slim AS frontend
-WORKDIR /build
+WORKDIR /build/frontend
+COPY docs/mathematics.md /build/docs/mathematics.md
+COPY results/benchmark-v2/benchmark.json /build/results/benchmark-v2/benchmark.json
+COPY results/benchmark-v2/resnet50/metrics.json results/benchmark-v2/resnet50/*.csv /build/results/benchmark-v2/resnet50/
+COPY results/benchmark-v2/dbla/metrics.json results/benchmark-v2/dbla/*.csv /build/results/benchmark-v2/dbla/
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
@@ -15,7 +19,7 @@ COPY --chown=user:user paddy ./paddy
 COPY --chown=user:user deployment ./deployment
 COPY --chown=user:user results/portable-split.json ./results/portable-split.json
 COPY --chown=user:user results/benchmark-v2/benchmark.json ./results/benchmark-v2/benchmark.json
-COPY --from=frontend --chown=user:user /build/dist ./frontend/dist
+COPY --from=frontend --chown=user:user /build/frontend/dist ./frontend/dist
 # Space deployment staging supplies release.json. The development template is intentionally empty.
 COPY --chown=user:user release.json ./
 USER user

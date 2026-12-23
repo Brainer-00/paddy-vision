@@ -1,0 +1,205 @@
+<div class="intro compact">
+  <div class="kicker">Live lab &nbsp; / &nbsp; Three.js</div>
+  <h1>Test a <em>leaf.</em></h1>
+  <button id="status" class="status" title="Check model availability">
+    <span class="status-dot"></span><span>Checking models</span><i data-lucide="refresh-cw"></i>
+  </button>
+</div>
+<div class="workspace">
+  <aside class="panel input-panel" aria-labelledby="input-title">
+    <div class="panel-heading">
+      <div class="heading-icon"><i data-lucide="image-plus"></i></div>
+      <div>
+        <h2 id="input-title">Leaf specimen</h2>
+        <p>Upload the image to evaluate</p>
+      </div>
+    </div>
+    <label id="drop-zone" class="drop" for="file">
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" />
+      <div id="upload-empty">
+        <div class="upload-icon"><i data-lucide="upload-cloud"></i></div>
+        <strong>Drop a rice leaf image</strong><span>or <b>browse files</b></span
+        ><small>JPG, PNG, WebP · up to 10 MiB</small>
+      </div>
+      <img id="preview" alt="Selected rice leaf" hidden />
+      <div class="preview-label" id="preview-label" hidden>
+        <i data-lucide="check-circle-2"></i> Image ready
+      </div>
+    </label>
+    <div class="file-line">
+      <span id="filename"><i data-lucide="file-image"></i> No image selected</span
+      ><button type="button" id="clear" class="textbtn" hidden><i data-lucide="x"></i> Remove</button>
+    </div>
+    <label class="switch-line"
+      ><span class="switch-copy"
+        ><span class="option-icon"><i data-lucide="scan-line"></i></span
+        ><span><strong>Grad-CAM</strong><small>Visualize class attribution</small></span></span
+      ><input type="checkbox" id="explain" checked /><span class="switch" aria-hidden="true"></span
+    ></label>
+    <button type="button" class="primary" id="analyze" disabled>
+      <span class="button-label">Analyze specimen</span><i data-lucide="arrow-right"></i>
+    </button>
+    <p class="message" id="message" role="status" aria-live="polite">Upload an image to begin.</p>
+    <div class="condition-section">
+      <h3>Supported leaf conditions</h3>
+      <ul class="conditions">
+        <li><i class="swatch brown"></i>Brown spot</li>
+        <li><i class="swatch healthy"></i>Healthy</li>
+        <li><i class="swatch blast"></i>Leaf blast</li>
+        <li><i class="swatch tungro"></i>Tungro</li>
+      </ul>
+    </div>
+    <div class="notice">
+      <i data-lucide="info"></i>
+      <p>
+        Research prototype. Only these four conditions are recognized; confidence is not diagnostic
+        certainty.
+      </p>
+    </div>
+  </aside>
+  <section class="scene-panel" id="scene-panel" aria-label="Interactive 3D model comparison">
+    <div id="architecture" class="scene-toolbar">
+      <div class="viewer-title">
+        <span class="viewer-mark"><i data-lucide="boxes"></i></span>
+        <div>
+          <h2>Specimen laboratory</h2>
+          <p>Interactive model comparison</p>
+        </div>
+      </div>
+      <div class="scene-toolbar-right">
+        <div class="view-mode" role="group" aria-label="Visualization mode">
+          <button
+            class="mode-btn active"
+            aria-pressed="true"
+            data-mode="specimen"
+            title="Compare specimens"
+          >
+            <i data-lucide="image"></i><span>Specimens</span></button
+          ><button
+            class="mode-btn"
+            aria-pressed="false"
+            data-mode="architecture"
+            title="Inspect model structures"
+          >
+            <i data-lucide="layers-3"></i><span>Architecture</span>
+          </button>
+        </div>
+        <button id="expand" class="icon-button" aria-label="Expand scene" title="Expand scene">
+          <i data-lucide="maximize"></i>
+        </button>
+      </div>
+    </div>
+    <div class="scene-body" id="scene-body">
+      <div class="scene-floating">
+        <div class="view-select" role="group" aria-label="Focus model">
+          <button class="focus-btn active" data-focus="both" aria-pressed="true" title="Both models">
+            <i data-lucide="columns-2"></i> Both</button
+          ><button class="focus-btn" data-focus="resnet50" aria-pressed="false" title="Focus ResNet50">
+            A</button
+          ><button
+            class="focus-btn"
+            data-focus="dbla"
+            aria-pressed="false"
+            title="Focus DBLA-MobileNetV2"
+          >
+            B
+          </button>
+        </div>
+        <button
+          id="heat-toggle"
+          class="overlay-toggle"
+          disabled
+          aria-pressed="false"
+          title="Toggle real Grad-CAM overlay"
+        >
+          <i data-lucide="scan-line"></i><span>Heatmap</span>
+        </button>
+      </div>
+      <div id="scene">
+        <div class="scene-fallback" id="scene-fallback" hidden>
+          <i data-lucide="box"></i>
+          <p>
+            3D rendering isn't available on this device. Predictions and comparisons are still available
+            below.
+          </p>
+        </div>
+        <p id="scene-tip" role="status"></p>
+      </div>
+      <div class="axis-label">
+        <span class="axis-icon"><i data-lucide="move-3d"></i></span
+        ><span id="scene-mode-hint">Specimen view</span>
+      </div>
+      <div class="scene-model-legend">
+        <span><i class="key-resnet"></i> A · ResNet50</span
+        ><span><i class="key-dbla"></i> B · DBLA-MobileNetV2</span>
+      </div>
+    </div>
+    <div class="scene-foot">
+      <span class="gesture"
+        ><i data-lucide="mouse-pointer-2"></i> Drag to orbit <span>·</span> Use + and − to zoom</span
+      >
+      <div class="view-controls" aria-label="3D camera controls">
+        <button id="rotate-left" aria-label="Rotate left" title="Rotate left">
+          <i data-lucide="rotate-ccw"></i></button
+        ><button id="rotate-right" aria-label="Rotate right" title="Rotate right">
+          <i data-lucide="rotate-cw"></i></button
+        ><button id="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-lucide="zoom-in"></i></button
+        ><button id="zoom-out" aria-label="Zoom out" title="Zoom out">
+          <i data-lucide="zoom-out"></i></button
+        ><span class="control-divider"></span
+        ><button id="reset-view" class="reset-button" title="Reset camera">
+          <i data-lucide="focus"></i><span>Reset view</span>
+        </button>
+      </div>
+      <span class="engine-credit" title="Rendered with Three.js"
+        ><span data-brand="three"></span> Three.js</span
+      >
+    </div>
+  </section>
+</div>
+<section class="results" aria-labelledby="result-title">
+  <div class="section-header">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-rule"></span> LIVE INFERENCE</p>
+      <h2 id="result-title">Model predictions</h2>
+    </div>
+    <span id="agreement" class="state-pill"><i data-lucide="clock-3"></i> Awaiting image</span>
+  </div>
+  <div class="result-grid" id="results" aria-live="polite"></div>
+  <p class="fine results-note">
+    <i data-lucide="info"></i
+    ><span
+      >Live prediction times include image preprocessing and one forward pass. Grad-CAM is a class
+      attribution technique, not disease segmentation.</span
+    >
+  </p>
+</section>
+<section class="chapter">
+  <h2>Reading the <em>scene.</em></h2>
+  <div class="pair">
+    <p>
+      The two views show the same resized photograph. Each bar represents one class in the order brown
+      spot, healthy, leaf blast and tungro. Hover or tap for scores. Warm areas in Grad-CAM indicate
+      regions that contributed to a class score. DBLA’s map covers the deep branch only.
+    </p>
+    <p>
+      Switch to Architecture to trace the shortcut in A and the two attention branches in B. The diagrams
+      show the model design. Uploads go to the same-origin API when you select Analyze. Unrelated images
+      still receive one of four labels.
+    </p>
+  </div>
+  <div class="actions">
+    <a class="link" href="/results/">See held-out results →</a
+    ><a class="link" href="/methods/#part-8">Grad-CAM formula →</a>
+  </div>
+  <details>
+    <summary>Call the prediction API</summary>
+    <p>
+      Send an image and optional explanation flag as multipart form data. The response contains both
+      predictions, four scores per model, inference times and an agreement flag.
+      <a href="/docs">Interactive API documentation <i data-lucide="arrow-up-right"></i></a>
+    </p>
+    <pre id="command"></pre>
+  </details>
+</section>
+<script type="module" src="/src/main.js"></script>

@@ -82,10 +82,11 @@ def run(bundle, release, data_root, browser=False, output=None):
                 for width,height in ((1440,1000),(390,844)):
                     page=b.new_page(viewport={"width":width,"height":height})
                     errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-                    page.goto(host,wait_until="networkidle")
-                    assert page.locator("#status").inner_text()=="Models ready"
+                    page.goto(host+"/results/",wait_until="networkidle")
                     assert "96.37%" in page.locator("#benchmark-rows").inner_text()
                     assert "90.56%" in page.locator("#benchmark-rows").inner_text()
+                    page.goto(host+"/lab/",wait_until="networkidle")
+                    assert page.locator("#status").inner_text()=="Models ready"
                     assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
                     # Two different correctness categories; no API route interception.
                     example=examples[0 if width==1440 else 1];path=example["path"]

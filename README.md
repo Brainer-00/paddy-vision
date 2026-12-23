@@ -4,6 +4,26 @@ A reproducible comparative study of ResNet50 and DBLA-MobileNetV2 for rice leaf 
 
 **Status:** both models trained and evaluated on the frozen four-class dataset; final results and post-training audit are recorded in [results/benchmark-v2](results/benchmark-v2/README.md). The Three.js frontend and API are implemented and tested locally. Public Hugging Face publication and final live-demo deliverables remain pending.
 
+## Present the project locally
+
+After [building and staging the release](docs/deployment.md), open the
+FastAPI server at http://127.0.0.1:7860/. Keep the server running while
+presenting. Each route below can be opened directly or refreshed.
+
+| Page | Demonstration |
+|---|---|
+| `/` | Rotate the rice illustration or pause motion. Switch themes in the header. |
+| `/research/` | Compare the two IEEE articles, original numbers, gaps and sources. |
+| `/methods/` | Jump to a model, inspect its equations, then open Architecture in 3D. |
+| `/results/` | Switch comparison metrics and select cells in the confusion matrices. |
+| `/lab/` | Check for “Models ready”, upload a leaf, analyze and inspect both predictions and attribution maps. |
+| `/docs` | Call the FastAPI endpoints directly. |
+
+The methods page compiles the equations from `docs/mathematics.md`.
+The results page imports audited aggregate data from `results/benchmark-v2`.
+Keep these files available when building the frontend. Live predictions always
+come from the API. The public Space and Hub links are pending.
+
 ## Final held-out results
 
 | Metric (826 identical test images) | ResNet50 | DBLA-MobileNetV2 |

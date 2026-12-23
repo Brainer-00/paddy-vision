@@ -1,0 +1,179 @@
+<div class="intro">
+  <div class="kicker">Literature review &nbsp; / &nbsp; IEEE Access</div>
+  <h1>Two approaches to <em>one problem.</em></h1>
+  <p>
+    Both studies classify rice leaf photographs. One asks how to explain a prediction. The other asks
+    whether a small device can make it quickly enough in the field.
+  </p>
+</div>
+<section class="pair">
+  <article class="feature">
+    <div class="kicker"><span data-brand="ieee"></span> Paper A · 2025 · Open access</div>
+    <h3>
+      Exploring Deep Learning and Explainable AI for Precise Rice Leaf Disease Detection and
+      Classification
+    </h3>
+    <p>
+      T. Mahmud, M. S. Akter, T. Akter, M. S. Hossain &amp; K. Andersson<br />IEEE Access 13,
+      162821–162844
+    </p>
+    <div class="actions">
+      <a class="link" href="https://ieeexplore.ieee.org/document/11162500/"
+        >IEEE Xplore <i data-lucide="arrow-up-right"></i></a
+      ><a class="link" href="https://github.com/sharmin133/Rice-Leaf"
+        >Author notebooks <i data-lucide="arrow-up-right"></i
+      ></a>
+    </div>
+  </article>
+  <article class="feature">
+    <div class="kicker"><span data-brand="ieee"></span> Paper B · 2026 · Open access</div>
+    <h3>
+      DBLA-MobileNetV2: Real-Time Rice Leaf Disease Detection on Edge Devices With Dual-Branch
+      Lightweight Attention
+    </h3>
+    <p>M. Taşcı<br />IEEE Access 14, 22356–22371</p>
+    <div class="actions">
+      <a class="link" href="https://ieeexplore.ieee.org/document/11386911/"
+        >IEEE Xplore <i data-lucide="arrow-up-right"></i></a
+      ><a class="link" href="https://github.com/mtasci42/DBLA-MobileNetV2"
+        >Author repository <i data-lucide="arrow-up-right"></i
+      ></a>
+    </div>
+  </article>
+</section>
+<section class="chapter">
+  <div class="kicker">Published evidence</div>
+  <h2>Side by <em>side.</em></h2>
+  <p>These figures come from the articles. Each study used its own data and evaluation protocol.</p>
+  <div class="scroll" tabindex="0">
+    <table class="papers">
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>A · Mahmud et al.</th>
+          <th>B · Taşcı</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Problem &amp; motivation</th>
+          <td>
+            Visually similar symptoms make manual identification difficult. Can a classifier show which
+            features informed its decision?
+          </td>
+          <td>
+            Field diagnosis needs responsive predictions on limited hardware. Can a compact network
+            retain small symptom details?
+          </td>
+        </tr>
+        <tr>
+          <th>Method</th>
+          <td>
+            Multiple CNNs and preprocessing variants. We selected Table 5’s Gaussian smoothing and Canny
+            edge extraction with ResNet50. The author notebook flattens features before a 256-unit layer.
+          </td>
+          <td>
+            MobileNetV2, separate squeeze-and-excitation (SE) attention on shallow and deep features,
+            global average pooling, concatenation and two dense layers.
+          </td>
+        </tr>
+        <tr>
+          <th>Dataset</th>
+          <td>
+            7,420 images from Mendeley and Kaggle. Blight 1,584 · blast 1,440 · brown spot 1,600 · tungro
+            1,308 · healthy 1,488.
+          </td>
+          <td>6,000 Kaggle images, 1,200 each of brown spot, healthy, blast, leaf scald and tungro.</td>
+        </tr>
+        <tr>
+          <th>Metrics &amp; results</th>
+          <td>
+            Selected configuration reports accuracy, precision, recall and F1 of approximately 0.99 each,
+            rounded.
+          </td>
+          <td>98.30% test accuracy. Macro precision 98.32%, recall 98.30%, F1 98.29%.</td>
+        </tr>
+        <tr>
+          <th>Size &amp; compute</th>
+          <td>
+            We could not verify a like-for-like file size or FLOP count for this configuration. At 224 ×
+            224, our matching flatten-to-dense layer alone requires 25.69M parameters and 25.69M
+            multiply–accumulates.
+          </td>
+          <td>
+            Table 6 reports 3.28M parameters, 0.64 GFLOPs and 13.3 MB. Jetson Nano with FP16 TensorRT
+            achieved 12.4 frames/s.
+          </td>
+        </tr>
+        <tr>
+          <th>Strengths</th>
+          <td>
+            Compares preprocessing choices and explores explanations with Grad-CAM, Grad-CAM++ and LIME.
+          </td>
+          <td>
+            Combines local texture with deeper features, reports embedded measurements and provides
+            Grad-CAM examples.
+          </td>
+        </tr>
+        <tr>
+          <th>Limitations</th>
+          <td>
+            Limited disease samples and uncertain transfer to different fields. A large flattened head
+            raises storage cost. Explanations alone cannot verify lesion boundaries.
+          </td>
+          <td>
+            Blur, camera distance and lighting may affect field performance. Hardware-specific speed may
+            change on other devices. Paper and repository dataset links differ.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="chapter">
+  <div class="kicker">Research gap</div>
+  <h2>Why run a <em>shared test?</em></h2>
+  <div class="pair">
+    <p>
+      Blight appears only in A, leaf scald only in B. Comparing the headline percentages mixes
+      architecture with class difficulty, collection conditions and split policy. We trained on four
+      common labels and evaluated identical images with one timing protocol.
+    </p>
+    <p>
+      We still need field data grouped by farm, device and season, repeated training seeds and direct
+      measurements on the target hardware. A future ablation could isolate the contribution of attention
+      or edge preprocessing.
+    </p>
+  </div>
+  <a class="primary" href="/results/">Compare with our results <i data-lucide="arrow-right"></i></a>
+</section>
+<section id="references" class="chapter">
+  <h2>References</h2>
+  <p>
+    <a href="https://doi.org/10.1109/ACCESS.2025.3609671">Mahmud et al. · 10.1109/ACCESS.2025.3609671</a
+    ><br /><a href="https://doi.org/10.1109/ACCESS.2026.3662799">Taşcı · 10.1109/ACCESS.2026.3662799</a>
+  </p>
+  <p>
+    Our data come from
+    <a href="https://doi.org/10.1145/3570991.3570994">Paddy Doctor, Petchiammal et al.</a> via the
+    <a
+      href="https://huggingface.co/datasets/Project-AgML/paddy_disease_classification/tree/e7cd4e729b637a24d3b66fbf3cf2ead4761d5c33"
+      >pinned AgML mirror</a
+    >.
+  </p>
+  <p>
+    <a href="https://doi.org/10.1109/CVPR.2016.90">He et al. · ResNet</a> ·
+    <a href="https://doi.org/10.1109/CVPR.2018.00474">Sandler et al. · MobileNetV2</a> ·
+    <a href="https://doi.org/10.1109/CVPR.2018.00745">Hu et al. · SE</a> ·
+    <a href="https://doi.org/10.1109/ICCV.2017.74">Selvaraju et al. · Grad-CAM</a> ·
+    <a href="https://arxiv.org/abs/1412.6980">Kingma &amp; Ba · Adam</a> ·
+    <a href="https://doi.org/10.1109/TPAMI.1986.4767851">Canny · Edge detection</a>
+  </p>
+  <p>
+    Implemented with TensorFlow, Keras, FastAPI and Three.js. Typography by Manrope and Instrument Serif.
+    Icons from Lucide and Simple Icons. Equations rendered with KaTeX.
+    <a href="https://github.com/Brainer-00/paddy-vision/blob/main/docs/credits.md"
+      >Full credits <i data-lucide="arrow-up-right"></i
+    ></a>
+  </p>
+</section>

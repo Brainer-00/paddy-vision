@@ -30,10 +30,17 @@ def prepare_space(descriptor, output):
             shutil.copyfile(root/folder/name, output/folder/name)
     shutil.copytree(root/"frontend", output/"frontend", ignore=shutil.ignore_patterns(
         "__pycache__", "node_modules", "dist", "*.pyc", ".env*", "*.keras", "*.zip", ".git", "*.test.js"))
+    (output/"docs").mkdir()
+    shutil.copyfile(root/"docs/mathematics.md", output/"docs/mathematics.md")
     (output/"results").mkdir()
     shutil.copyfile(root/"results/portable-split.json", output/"results/portable-split.json")
     (output/"results/benchmark-v2").mkdir()
     shutil.copyfile(root/"results/benchmark-v2/benchmark.json", output/"results/benchmark-v2/benchmark.json")
+    for arch in ARCHS:
+        folder = Path("results/benchmark-v2") / arch
+        (output/folder).mkdir()
+        for name in ("metrics.json", "head.csv", "finetune.csv"):
+            shutil.copyfile(root/folder/name, output/folder/name)
     return output
 
 if __name__ == "__main__":

@@ -22,7 +22,22 @@ def main():
                 page=browser.new_page(viewport={"width":width,"height":height})
                 errors=[];page.on("pageerror",lambda err:errors.append(str(err)))
                 page.route("**/api/v1/models",lambda route:route.fulfill(json={"ready":True,"release":fake_release(),"classes":list(CLASSES)}))
-                page.goto("http://127.0.0.1:7861/",wait_until="networkidle")
+                host="http://127.0.0.1:7861"
+                for path in ("/", "/research/", "/methods/", "/results/", "/lab/"):
+                    page.goto(host+path,wait_until="networkidle")
+                    assert page.locator("nav [aria-current]").get_attribute("href")==path
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),path
+                    if path=="/":
+                        page.locator("#theme").click()
+                        assert page.locator("html").get_attribute("data-theme")=="dark"
+                    if path=="/methods/":
+                        assert page.locator(".formula math").count()>=30
+                    if path=="/results/":
+                        page.locator("#normalize").click()
+                        assert page.locator(".matrix button").count()==32
+                        page.locator("#epoch").fill("20")
+                        assert "Fine-tune epoch 10" in page.locator("#reading").inner_text()
+                assert page.locator("html").get_attribute("data-theme")=="dark"
                 assert page.locator("#status").inner_text()=="Models ready"
                 assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
                 assert page.locator("#analyze").is_disabled()

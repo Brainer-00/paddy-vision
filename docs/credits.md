@@ -50,7 +50,7 @@ a publication prerequisite, not evidence of a flawed experiment.
   [Starlette](https://www.starlette.io/), python-multipart, [Hugging Face Hub](https://huggingface.co/docs/huggingface_hub/),
   [Docker](https://www.docker.com/), [Google Colab](https://colab.research.google.com/).
 - [Three.js](https://threejs.org/), [Vite](https://vite.dev/), [Lucide](https://lucide.dev/),
-  [Simple Icons](https://simpleicons.org/), Fontsource Manrope and Instrument
+  [KaTeX](https://katex.org/), [Simple Icons](https://simpleicons.org/), Fontsource Manrope and Instrument
   Serif; asset details in [frontend-design.md](frontend-design.md).
   Brand icons identify third-party tools and do not imply endorsement.
 - Versions are recorded in requirements files, frontend/package-lock.json and

@@ -16,7 +16,7 @@ Let $I(x,y,c)$ have integer coordinates and RGB intensity in $[0,255]$. Bilinear
 
 $$I'(u,v,c)=(1-a)(1-b)I_{00}+a(1-b)I_{10}+(1-a)bI_{01}+abI_{11}.$$
 
-### Gaussian smoothing (secondary benchmark)
+### Gaussian smoothing (optional edge ablation, excluded from these results)
 
 $$G_\sigma(x,y)=\frac{1}{2\pi\sigma^2}\exp\left(-\frac{x^2+y^2}{2\sigma^2}\right).$$
 
@@ -24,7 +24,7 @@ Discretize on an $11\times11$ window, normalize $K_{uv}=G_\sigma(u,v)/\sum_{a,b}
 
 $$J(x,y)=\sum_{u=-5}^5\sum_{v=-5}^5 K_{uv}I_g(x-u,y-v).$$
 
-Here $I_g\approx0.299R+0.587G+0.114B$. In the secondary benchmark this operation is applied to **both** models.
+Here $I_g\approx0.299R+0.587G+0.114B$. In the optional edge ablation this operation is applied to **both** models.
 
 ### Canny edge detection
 

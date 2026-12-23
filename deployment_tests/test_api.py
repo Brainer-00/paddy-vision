@@ -90,6 +90,10 @@ class ReleaseTests(unittest.TestCase):
             descriptor=root/"pinned.json";descriptor.write_text(json.dumps(reference))
             path=prepare_space(descriptor,root/"space")
             self.assertTrue((path/"frontend/index.html").is_file())
+            self.assertTrue((path/"docs/mathematics.md").is_file())
+            for arch in ARCHS:
+                for filename in ("metrics.json", "head.csv", "finetune.csv"):
+                    self.assertTrue((path/"results/benchmark-v2"/arch/filename).is_file())
             self.assertTrue((path/"deployment/api.py").is_file())
             self.assertFalse((path/"paddy/train.py").exists())
             self.assertFalse((path/"frontend/node_modules").exists())
