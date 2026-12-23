@@ -1,81 +1,72 @@
 # Paddy Vision
 
-A comparative study of deep learning architectures for rice leaf disease classification, focusing on predictive accuracy, computational efficiency, and reproducible evaluation.
+A reproducible comparative study of ResNet50 and DBLA-MobileNetV2 for rice leaf disease classification, focusing on predictive accuracy, computational efficiency and explainability.
 
-**Research stage:** ML foundation; real-data training, deployment, and frontend are not yet complete.
+**Status:** research foundations and pre-training audit complete; full GPU training, held-out evaluation, deployment and frontend are pending. No benchmark accuracy has been fabricated.
 
-Two IEEE Access papers (2025 and 2026) motivate the ResNet50 and DBLA-MobileNetV2 models. Read the [paper comparison](docs/papers.md), [mathematical formulation](docs/mathematics.md), and [experimental protocol](docs/protocol.md) before running.
+## Start training (Google Colab GPU, including VS Code)
 
-## Set up
-Python 3.11 or 3.12; a GPU is recommended for 224x224 fine-tuning.
- 
+1. Pull the latest repository and reopen [notebooks/benchmark.ipynb](notebooks/benchmark.ipynb), or [open directly in Colab](https://colab.research.google.com/github/Brainer-00/paddy-vision/blob/main/notebooks/benchmark.ipynb).
+2. Connect the remote T4 (or equivalent) GPU, not your local kernel. The notebook preserves the existing TensorFlow 2.19–2.21 installation, including Colab's 2.21.0, and executes a GPU operation as preflight.
+3. Run setup, Drive authorization and preflight first. Drive persistence is recommended; confirm the mount and keep at least ~4 GB free. Explicitly set USE_DRIVE=False only if accepting temporary runtime storage.
+4. Run dataset acquisition and frozen manifest verification. The selected 5,555 source images yield 5,508 usable images: 3,856 train / 826 validation / 826 test.
+5. Run both training jobs and the evaluation/export cells. At most 10 head and 15 fine-tune epochs per model; common validation cross-entropy early stopping. Model architecture budgets and held-out data are unchanged.
+6. Keep the final private ZIP in Drive. If disconnected, rerun setup with the **same RUN_ID, code, and package versions** and explicit resume. Do not train concurrently into the same run directory.
+
+The notebook saves checkpoints and optimizer state after each committed epoch, and skips completed models. A resumed run is not guaranteed bit-for-bit identical. No Hugging Face token is required until deployment.
+
+## Research documentation
+- [Paper comparison and citations](docs/papers.md)
+- [Complete mathematical formulation](docs/mathematics.md)
+- [Experimental protocol and assignment traceability](docs/protocol.md)
+- [Pre-training audit and limitations](docs/audit.md)
+- [Observed dataset and structure evidence](results/README.md)
+
+## CLI / local development (optional)
+
+Use Python 3.11 or 3.12. For a fresh local CPU environment, install requirements.txt (TF 2.19 default); do **not** reinstall TensorFlow in an already-working Colab GPU environment.
+
     python -m venv .venv
-    # Linux/macOS: source .venv/bin/activate
-    # Windows PowerShell: .venv\Scripts\Activate.ps1
+    # Activate the environment, then:
     pip install -r requirements.txt
     python -m unittest discover -s tests -v
 
-## Data
-With both papers approved, use the proposed pinned [Paddy Doctor dataset](https://huggingface.co/datasets/Project-AgML/paddy_disease_classification). The four target classes contain 5,555 source images before duplicate screening. The downloader (~820 MB) extracts only these classes and records provenance:
+Download the pinned Paddy Doctor dataset (~820 MB, verified archives), and restore exact original audit membership. The portable byte-hash manifest avoids JPEG decoder drift; the historical duplicate audit remains unchanged.
 
     python -m paddy.acquire --cache data/downloads --root data/raw
+    python -m paddy.portable --root data/raw --output data/portable-split.csv
 
-Alternatively, manually arrange versioned source images according to the protocol. Canonical folders:
- 
-    data/raw/brown_spot/
-    data/raw/healthy/
-    data/raw/leaf_blast/
-    data/raw/tungro/
+Primary controlled shared RGB experiment:
 
-    python -m paddy.data --root data/raw --output data/split.csv --seed 42 --exclusions configs/exclusions.json
+    python -m paddy.train --model resnet50 --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/resnet50 --resume
+    python -m paddy.train --model dbla --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/dbla --resume
 
-For the pinned dataset, the exclusions file documents two near-identical field images with conflicting labels. For other datasets, omit this dataset-specific file and audit independently. Review the audit, any reported cross-label conflicts, and actual split counts. Keep the manifest unchanged for both models. Refer to [the actual audit](results/split-summary.json) and [frozen membership](results/frozen-membership.json) before training.
+Evaluate **both** on the same CPU/runtime and thread configuration after both are trained:
 
-## Train and evaluate
+    python -m paddy.evaluate --root data/raw --manifest data/portable-split.csv --run runs/resnet50 --output runs/evaluation/eval-resnet50 --resume
+    python -m paddy.evaluate --root data/raw --manifest data/portable-split.csv --run runs/dbla --output runs/evaluation/eval-dbla --resume
+    python -m paddy.compare --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/comparison
+    python -m paddy.plots --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/figures --train-a runs/resnet50 --train-b runs/dbla
+    python -m paddy.error_analysis --root data/raw --run-dir runs --evaluation runs/evaluation --output runs/evaluation/gradcam
+    python -m paddy.export --run-dir runs --evaluation runs/evaluation --manifest data/portable-split.csv --output runs/evaluation/paddy-vision-inference-and-evidence.zip
 
-    python -m paddy.train --model resnet50 --root data/raw --manifest data/split.csv --config configs/benchmark.json --output runs/resnet50
-    python -m paddy.train --model dbla --root data/raw --manifest data/split.csv --config configs/benchmark.json --output runs/dbla
+Optional preregistered secondary experiment: use configs/edge-ablation.json for both architectures in separate training/evaluation directories. Decide before examining test results; it doubles the training work and is not an exact reproduction of both papers.
 
-Both use the same shared RGB benchmark; a secondary experiment may set gaussian_canny for both. Normalization matched to each ImageNet backbone is applied internally in the pipeline.
-
-    python -m paddy.evaluate --root data/raw --manifest data/split.csv --run runs/resnet50 --output runs/eval-resnet50
-    python -m paddy.evaluate --root data/raw --manifest data/split.csv --run runs/dbla --output runs/eval-dbla
-    python -m paddy.compare --a runs/eval-resnet50 --b runs/eval-dbla --output runs/comparison
-
-Single-image inference:
+Single image inference:
 
     python -m paddy.inference --run runs/dbla --image path/to/image.jpg --heatmap runs/heatmap.npy
 
-Output includes class probabilities and optional normalized Grad-CAM heatmap. The results directory is generated by real executions; no accuracy or benchmark numbers are pre-filled. See the protocol for the limits of duplicate screening and compute estimates.
+## Validation and limitations
 
-## Project milestones
-- [x] Paper verification and initial comparison
-- [x] Mathematical formulation and model implementation
-- [x] Dataset split, training, evaluation and inference utilities
-- [x] Instructor approval confirmed by project owner
-- [x] Acquire and verify pinned dataset
-- [x] Generate and audit frozen train/validation/test membership
-- [ ] Complete measured benchmark and error analysis
-- [ ] Hugging Face Hub + Space API
-- [ ] Interactive Three.js frontend
-- [ ] Report, demo video and presentation
-
-## GPU notebook and evidence figures
-
-[Run the benchmark notebook in Google Colab](https://colab.research.google.com/github/Brainer-00/paddy-vision/blob/main/notebooks/benchmark.ipynb). Select a GPU runtime. Local commands for structural inspection and evidence figures:
-
-    python -m paddy.inspect_models
-    python -m paddy.plots --a runs/eval-resnet50 --b runs/eval-dbla --output runs/figures --train-a runs/resnet50 --train-b runs/dbla
-
-The local CPU integration smoke test, which uses random generated images and no ImageNet download, is separate from the real-data benchmark:
-
-    python -m unittest discover -s tests -v
     python -m tests.smoke_pipeline
 
-See [architecture measurements](results/architecture.json) for the actual instantiated 224x224 model parameter counts and estimated convolution/dense-only operations. These are structural measurements, not trained-model results.
+The synthetic integration test exercises training, interruption/resume, inference, evaluation, statistical comparisons, plots, Grad-CAM, and bundle export. Synthetic scores are never scientific evidence. [Architecture measurements](results/architecture.json) are measured structural properties; trained metrics will be produced by the full experiment. Review original dataset terms before publishing models or image-bearing evidence. Do not commit raw data, optimizer checkpoints, tokens or passwords.
 
-The real-data smoke test uses only four training images and one optimization step per model (no test data or accuracy claims):
-
-    python -m tests.real_data_smoke
-
-Actual source counts, split audit, manifest fingerprint, and smoke test receipt are in [results](results/README.md). The full benchmark is still pending.
+## Milestones
+- [x] Approved papers, research comparison, formulas
+- [x] Dataset verification, original duplicate audit, frozen portable manifest
+- [x] Both architectures, resumable training, evaluation and export pipeline
+- [ ] Full GPU training and measured paired benchmark
+- [ ] Hugging Face Hub and public Space API
+- [ ] Interactive Three.js frontend
+- [ ] Final report, video and presentation

@@ -166,7 +166,7 @@ $$g_t=\nabla_\theta\mathcal L_t,\quad m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad v_
 
 $$\widehat m_t=\frac{m_t}{1-\beta_1^t},\quad\widehat v_t=\frac{v_t}{1-\beta_2^t},\qquad\theta_t=\theta_{t-1}-\eta\frac{\widehat m_t}{\sqrt{\widehat v_t}+\epsilon}.$$
 
-This is the standard Adam expression; framework epsilon placement/details may vary. Keras defaults are $\beta_1=0.9,\beta_2=0.999,\epsilon=10^{-7}$. Both models use head learning rate $10^{-4}$ then fine-tuning $10^{-5}$, selected by validation loss. This is a common project protocol, not each original paper's exact schedule.
+This is the standard Adam expression; framework epsilon placement/details may vary. Keras defaults are $\beta_1=0.9,\beta_2=0.999,\epsilon=10^{-7}$. Both models use head learning rate $10^{-4}$ then fine-tuning $10^{-5}$, selected by common unregularized validation cross-entropy. This is a common project protocol, not each original paper's exact schedule.
 
 ## 7. Evaluation
 
@@ -194,7 +194,7 @@ $$\operatorname{MAC}_{\rm conv}=H_oW_oC_o k_hk_w C_i/g,\qquad\operatorname{MAC}_
 
 For depthwise conv, $\operatorname{MAC}=H_oW_oC_o k_hk_w$. Approximate conv/dense-only FLOPs $=2\sum\operatorname{MAC}$ (one multiplication and one addition counted separately). This does not count every operation, and paper FLOP conventions may differ.
 
-FP32 raw weight storage estimate is $4P$ bytes, where $P$ counts parameters. The actual serialized .keras file is measured because metadata and optimizer state may add overhead. Time each synchronized single-image CPU forward call after warmups:
+FP32 raw weight storage estimate is $4P$ bytes, where $P$ counts parameters. The actual serialized .keras file is measured because metadata and optimizer state may add overhead. Time each synchronized, traced single-image CPU forward call after warmups:
 
 $$t_i=1000(t^{\rm end}_i-t^{\rm start}_i)\ {\rm ms},\quad t_{50}=\operatorname{median}(t_i),\quad t_{95}=Q_{0.95}(t_i).$$
 
@@ -214,3 +214,19 @@ For an EXIF-corrected grayscale image resized to 9x8, define bits $h_{8i+j}=\mat
 
 ## Reference mapping
 For provenance of ResNet residual blocks, MobileNet inverted residuals, SE attention, Grad-CAM, Canny, Adam, and both research pipelines, see [papers.md](papers.md). Implementation mapping: models.py (Sections 3–6), preprocessing.py (2), train.py (6), evaluate.py/compare.py (7), inference.py (8), data.py (9).
+
+## 10. Additional evaluation quantities (audited protocol v2)
+
+Balanced accuracy equals the mean recall over the four classes. The multiclass Brier score is the mean squared distance between the prediction probability vector and the one-hot target:
+
+$$\mathrm{Brier}=N^{-1}\sum_i\sum_c(p_{ic}-\mathbf{1}[y_i=c])^2.$$
+
+For confidence $q_i=\max_c p_{ic}$, divide [0,1] into 15 equal-width bins. Let $B_m$ be test inputs in bin $m$, $a_m$ their empirical accuracy, and $q_m$ their mean confidence. Empty bins contribute zero:
+
+$$\mathrm{ECE}=\sum_{m=1}^{15}\frac{|B_m|}{N}|a_m-q_m|.$$
+
+One-vs-rest ROC AUC for each class is the area under the true-positive versus false-positive rate curve obtained by varying its probability threshold; macro AUC is the arithmetic mean of its four class-wise areas. Class imbalance motivates macro metrics. Confidence is not equivalent to clinical/agronomic certainty.
+
+For paired group-bootstrap inference, within each class sample the detected image groups with replacement, retaining all paired predictions in each sampled group. Form each model's resampled confusion matrix, compute accuracy and macro F1, and take the 2.5th and 97.5th percentiles across 2,000 paired resamples. For model difference $\Delta$, compute the difference inside each bootstrap replicate. The bootstrap assumes independence across detected groups, which is not assured when plant/site metadata is absent.
+
+Training objective and checkpoint selection differ deliberately: Keras optimizes cross-entropy plus any architecture-specific L2 penalty; the common checkpoint-selection metric is **unregularized** validation cross-entropy. This avoids conflating penalty magnitude with predictive validation fit.

@@ -4,6 +4,9 @@ import csv
 import hashlib
 import io
 import json
+import time
+import shutil
+import tempfile
 from collections import Counter
 from pathlib import Path
 from urllib.request import urlopen
@@ -29,16 +32,23 @@ def filehash(path):
 def download(cache):
     cache=Path(cache);cache.mkdir(parents=True,exist_ok=True)
     files=[]
-    for shard in SHARDS:
+    for shard,expected in zip(SHARDS,EXPECTED_HASHES):
         path=cache/Path(shard).name
+        if path.exists() and filehash(path)!=expected:
+            raise ValueError(f'Cached shard has wrong checksum: {path}. Remove that invalid file and retry.')
         if not path.exists():
             url=f'https://huggingface.co/datasets/{REPO}/resolve/{REVISION}/{shard}'
             temp=path.with_suffix('.part')
-            print(f'Downloading {shard}',flush=True)
-            with urlopen(url,timeout=60) as response,temp.open('wb') as out:
-                for block in iter(lambda:response.read(1<<20),b''):
-                    out.write(block)
-            temp.replace(path)
+            for attempt in range(3):
+                try:
+                    print(f'Downloading {shard} (attempt {attempt+1}/3)',flush=True)
+                    with urlopen(url,timeout=60) as response,temp.open('wb') as out:
+                        for block in iter(lambda:response.read(1<<20),b''):out.write(block)
+                    if filehash(temp)!=expected:raise ValueError('Downloaded shard SHA-256 mismatch')
+                    temp.replace(path);break
+                except Exception:
+                    if attempt==2:raise
+                    time.sleep(2**attempt)
         files.append(path)
     return files
 
@@ -48,6 +58,9 @@ def extract(files, root, expected=EXPECTED):
     root=Path(root)
     if root.exists():
         raise FileExistsError(f'Output exists: {root}; do not overwrite data')
+    final_root=root
+    root=final_root.with_name(final_root.name+'.partial')
+    if root.exists():shutil.rmtree(root)
     root.mkdir(parents=True)
     for label in CLASSES:
         (root/label).mkdir()
@@ -74,9 +87,12 @@ def extract(files, root, expected=EXPECTED):
                 row+=1
     if dict(counts)!=expected:
         raise ValueError(f'Unexpected stock class counts: {dict(counts)} vs {expected}. Review partial export before use.')
-    with (root.parent/'provenance.csv').open('x',newline='') as f:
+    with (root.parent/'provenance.csv.tmp').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(provenance[0]));w.writeheader();w.writerows(provenance)
-    (root.parent/'dataset-source.json').write_text(json.dumps({'repo':REPO,'revision':REVISION,'counts':dict(counts),'shards':[{ 'name':Path(f).name,'sha256':filehash(f)} for f in files]},indent=2))
+    (root.parent/'dataset-source.json.tmp').write_text(json.dumps({'repo':REPO,'revision':REVISION,'counts':dict(counts),'shards':[{ 'name':Path(f).name,'sha256':filehash(f)} for f in files]},indent=2))
+    (root.parent/'provenance.csv.tmp').replace(root.parent/'provenance.csv')
+    (root.parent/'dataset-source.json.tmp').replace(root.parent/'dataset-source.json')
+    root.replace(final_root)
     return dict(counts)
 
 

@@ -114,18 +114,20 @@ def read_manifest(root, manifest, verify=False):
     with Path(manifest).open(newline='') as f:
         rows = list(csv.DictReader(f))
     groups, hashes, paths = {}, set(), set()
+    from .acquire import filehash
     for r in rows:
         p = (root / r['path']).resolve()
         if not p.is_relative_to(root) or not p.is_file():
             raise ValueError(f'Invalid image path: {p}')
         if r['label'] not in CLASSES or r['split'] not in ('train','val','test'):
             raise ValueError('Invalid label or split')
-        if r['path'] in paths or r['sha256_pixels'] in hashes:
+        identity = r.get('sha256_bytes') or r.get('sha256_pixels')
+        if not identity or r['path'] in paths or identity in hashes:
             raise ValueError('Duplicate manifest row or image')
-        paths.add(r['path']); hashes.add(r['sha256_pixels'])
+        paths.add(r['path']); hashes.add(identity)
         if groups.setdefault(r['group'], r['split']) != r['split']:
             raise ValueError('Duplicate group crosses splits')
-        if verify and fingerprint(p)[0] != r['sha256_pixels']:
+        if verify and (filehash(p) if r.get('sha256_bytes') else fingerprint(p)[0]) != identity:
             raise ValueError(f'Image changed after split: {p}')
     for split in ('train','val','test'):
         if {r['label'] for r in rows if r['split']==split} != set(CLASSES):

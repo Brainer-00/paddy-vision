@@ -1,5 +1,10 @@
 import tempfile
 import io
+import csv
+import json
+import hashlib
+import base64
+import struct
 import unittest
 from pathlib import Path
 import numpy as np
@@ -26,6 +31,35 @@ class DataTests(unittest.TestCase):
             self.assertEqual(len(list((base/'raw').rglob('*.png'))),4)
             self.assertTrue((base/'provenance.csv').exists())
 
+    def test_portable_manifest_detects_source_mutation(self):
+        from paddy.portable import restore,FIELDS
+        from paddy.acquire import filehash
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);root=base/'raw';rows=[]
+            codes='T V E'.replace(' ','')*4
+            for i,label in enumerate(CLASSES):
+                (root/label).mkdir(parents=True)
+                for j,split in enumerate(('train','val','test')):
+                    index=3*i+j
+                    name=f'train-00000-of-00002-{index:05d}.png'
+                    file=root/label/name
+                    Image.new('RGB',(12,12),color=(index*10,4,5)).save(file)
+                    rows.append({'path':f'{label}/{name}','label':label,'split':split,'sha256_bytes':filehash(file),'group':index})
+            expected=base/'expected.csv'
+            with expected.open('w',newline='') as f:
+                w=csv.DictWriter(f,fieldnames=FIELDS);w.writeheader();w.writerows(rows)
+            (base/'membership.json').write_text(json.dumps({'shard_row_index_membership':{'train-00000-of-00002':codes}}))
+            ref=base/'reference.json'
+            ref.write_text(json.dumps({'membership_file':'membership.json','n_rows':12,
+                'group_ids_u16le_base64':base64.b64encode(struct.pack('<12H',*range(12))).decode(),
+                'manifest_sha256':filehash(expected)}))
+            result=restore(root,ref,base/'restore.csv')
+            self.assertEqual(result.read_bytes(),expected.read_bytes())
+            self.assertEqual(len(read_manifest(root,result,verify=True)),12)
+            (root/rows[0]['path']).write_bytes(b'changed')
+            with self.assertRaises(ValueError):restore(root,ref,base/'bad.csv')
+            with self.assertRaises(ValueError):read_manifest(root,result,verify=True)
+
     def test_split_and_duplicates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'data';rng=np.random.default_rng(99)
@@ -49,7 +83,7 @@ class ModelTests(unittest.TestCase):
     def test_models(self):
         import tensorflow as tf
         from paddy.models import build,normalize,CAM_LAYERS
-        from paddy.inference import gradcam
+        from paddy.inference import gradcam,Predictor
         for arch in ('resnet50','dbla'):
             with self.subTest(arch=arch):
                 tf.keras.backend.clear_session()
@@ -66,5 +100,10 @@ class ModelTests(unittest.TestCase):
                     file=Path(tmp)/'model.keras';model.save(file)
                     loaded=tf.keras.models.load_model(file,compile=False)
                     np.testing.assert_allclose(loaded(x,training=False).numpy(),y,atol=1e-6)
+                    (Path(tmp)/'metadata.json').write_text(json.dumps({'architecture':arch,'classes':list(CLASSES),'config':{'image_size':64,'preprocessing':'rgb'}}))
+                    predictor=Predictor(tmp)
+                    result,heat=predictor.predict_pil(Image.new('RGB',(48,48),(20,80,40)),include_heatmap=True)
+                    self.assertEqual(set(result['probabilities']),set(CLASSES))
+                    self.assertTrue(np.isfinite(heat).all())
 
 if __name__=='__main__': unittest.main()

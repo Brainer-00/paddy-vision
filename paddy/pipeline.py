@@ -20,11 +20,11 @@ def dataset(rows, root, split, config, architecture):
         image = tf.numpy_function(read, [path], tf.float32)
         image.set_shape((size,size,3))
         return image, label
-    ds = ds.map(decode, num_parallel_calls=2, deterministic=True).batch(config['batch_size'])
+    ds = ds.map(decode, num_parallel_calls=4, deterministic=True).batch(config['batch_size'])
     if split == 'train':
         augment = tf.keras.Sequential([
             tf.keras.layers.RandomFlip('horizontal', seed=config['seed']),
             tf.keras.layers.RandomRotation(0.06, seed=config['seed']+1),
         ])
         ds = ds.map(lambda x,y: (augment(x, training=True), y), num_parallel_calls=1, deterministic=True)
-    return ds.map(lambda x,y: (normalize(x, architecture), y), num_parallel_calls=1).prefetch(1)
+    return ds.map(lambda x,y: (normalize(x, architecture), y), num_parallel_calls=1).prefetch(2)

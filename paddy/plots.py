@@ -44,7 +44,7 @@ def plots(a,b,output,train_a=None,train_b=None):
             if not path.exists():continue
             with path.open() as f: rows=list(csv.DictReader(f))
             epochs=range(offset+1,offset+len(rows)+1)
-            for ax,key in zip(axes,('accuracy','loss')):
+            for ax,key in zip(axes,('accuracy','cross_entropy' if 'cross_entropy' in rows[0] else 'loss')):
                 ax.plot(epochs,[float(r[key]) for r in rows],label=f'{phase} train')
                 ax.plot(epochs,[float(r['val_'+key]) for r in rows],ls='--',label=f'{phase} val')
                 ax.set(xlabel='Epoch',ylabel=key);ax.legend(fontsize=8)

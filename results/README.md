@@ -11,3 +11,10 @@ Local validation completed: three unit/smoke test cases (importer, split/dedup, 
 The pinned Paddy Doctor dataset was downloaded and extracted successfully in this environment. dataset-source.json contains original shard SHA-256 values; split-summary.json contains measured split counts and the exact manifest hash. split-audit.json records discarded duplicates and quarantine reasons. frozen-membership.json stores per-shard original row split codes (T/V/E; a dash means not selected). Source image bytes and locally generated full manifest are not published here. Generate the full manifest with the CLI and validate its SHA against the reference; do not silently accept changed splits.
 
 A real-data training sanity test also passed on both architectures with downloaded ImageNet initialization, 224x224 input, one training image per class and one optimizer step. No pilot weights or accuracy numbers are retained; see real-data-smoke.json. This verifies execution on actual dataset inputs and is not full training.
+
+
+## v2 portable manifest and readiness audit
+
+The original split-summary.json hash refers to the historical pixel-hash manifest. The new portable-split.json stores a compact representation of exactly the same grouped split and the canonical compressed-image-byte manifest SHA-256. The local validation compared all 5,508 path/class/split records and verified a bijection between original and portable group IDs, and recomputed all compressed-image hashes. It does not rerandomize the test set.
+
+Training/evaluation code now targets the portable CSV. See docs/audit.md for changes and limitations. The 2.21.0 CPU stack was locally exercised end-to-end with generated synthetic images, including injected checkpoint interruption/resume, calibration/paired group bootstrap, Grad-CAM and verifiable inference bundle export. This does not certify GPU performance or real-data generalization. The remote Colab GPU preflight and full experiments remain pending.
