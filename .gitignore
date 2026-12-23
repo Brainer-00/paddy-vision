@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.ipynb_checkpoints/
+data/
+runs/
+*.keras
+*.h5
+*.tflite
+.DS_Store
