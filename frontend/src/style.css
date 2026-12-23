@@ -30,4 +30,4 @@ footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid 
 .topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:#fbfbf6f5}
 html{scroll-padding-top:90px}
 @media(max-width:700px){html{scroll-padding-top:110px}.topbar{height:auto;min-height:94px;flex-wrap:wrap;gap:0 10px;padding:10px 14px 0}.topbar nav{display:flex;order:3;width:100%;height:34px;justify-content:center;gap:27px;border-top:1px solid #e6e9e0;margin:7px 0 0}.topbar nav a{font-size:10px;gap:5px;justify-content:center}.topbar nav a svg{width:13px;height:13px}.header-actions{margin-left:auto}.brand{gap:7px}}
-@media(max-width:700px){.scene-body[data-mode=architecture] .axis-label{display:flex;bottom:8px;font-size:9px}.scene-body[data-mode=architecture] .scene-model-legend{display:none}}
+@media(max-width:700px){.scene-body[data-visualization=architecture] .axis-label{display:flex;bottom:8px;font-size:9px}.scene-body[data-visualization=architecture] .scene-model-legend{display:none}}

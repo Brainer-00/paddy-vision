@@ -28,13 +28,13 @@ def main():
                 assert page.locator("#analyze").is_disabled()
                 # Mode and focus controls are linked to real Three.js scene state.
                 if page.locator("#scene canvas").count():
-                    page.locator('[data-mode="architecture"]').click()
-                    assert page.locator('[data-mode="architecture"]').get_attribute("aria-pressed")=="true"
+                    page.locator('button[data-mode="architecture"]').click()
+                    assert page.locator('button[data-mode="architecture"]').get_attribute("aria-pressed")=="true"
                     page.get_by_text("Architecture schematic · not to scale",exact=True).wait_for()
                     page.locator('[data-focus="dbla"]').click()
                     assert page.locator('[data-focus="dbla"]').get_attribute("aria-pressed")=="true"
                     page.locator('[data-focus="both"]').click()
-                    page.locator('[data-mode="specimen"]').click()
+                    page.locator('button[data-mode="specimen"]').click()
                     page.locator("#expand").click()
                     page.wait_for_function("document.fullscreenElement || document.querySelector('#scene-panel').classList.contains('expanded')")
                     page.locator("#expand").click()

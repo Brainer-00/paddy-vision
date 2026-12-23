@@ -105,7 +105,7 @@ async function refresh(){
   }buttons();
 }
 function setMode(next){
-  mode=next;$('scene-body').dataset.mode=next;document.querySelectorAll('.mode-btn').forEach(b=>{const active=b.dataset.mode===next;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  mode=next;$('scene-body').dataset.visualization=next;document.querySelectorAll('.mode-btn').forEach(b=>{const active=b.dataset.mode===next;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   plot?.setMode(next);$('scene-mode-hint').textContent=next==='specimen'?'Specimen view':'Architecture schematic · not to scale';buttons();
 }
 function clear(){
