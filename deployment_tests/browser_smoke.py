@@ -26,6 +26,19 @@ def main():
                 assert page.locator("#status").inner_text()=="Models ready"
                 assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
                 assert page.locator("#analyze").is_disabled()
+                # Mode and focus controls are linked to real Three.js scene state.
+                if page.locator("#scene canvas").count():
+                    page.locator('[data-mode="architecture"]').click()
+                    assert page.locator('[data-mode="architecture"]').get_attribute("aria-pressed")=="true"
+                    page.get_by_text("Architecture schematic · not to scale",exact=True).wait_for()
+                    page.locator('[data-focus="dbla"]').click()
+                    assert page.locator('[data-focus="dbla"]').get_attribute("aria-pressed")=="true"
+                    page.locator('[data-focus="both"]').click()
+                    page.locator('[data-mode="specimen"]').click()
+                    page.locator("#expand").click()
+                    page.wait_for_function("document.fullscreenElement || document.querySelector('#scene-panel').classList.contains('expanded')")
+                    page.locator("#expand").click()
+                    page.wait_for_function("!document.fullscreenElement && !document.querySelector('#scene-panel').classList.contains('expanded')")
                 page.locator("#file").set_input_files({"name":"synthetic.jpg","mimeType":"image/jpeg","buffer":jpeg()})
                 page.locator("#analyze").wait_for()
                 page.wait_for_function("!document.getElementById('analyze').disabled")
@@ -36,6 +49,10 @@ def main():
                 assert page.locator(".prediction").all_text_contents()==["Healthy","Healthy"]
                 assert page.locator(".cam canvas").count()==2
                 if page.locator("#scene canvas").count():
+                    assert page.locator("#heat-toggle").get_attribute("aria-pressed")=="true"
+                    page.locator("#heat-toggle").click()
+                    assert page.locator("#heat-toggle").get_attribute("aria-pressed")=="false"
+                    page.locator("#heat-toggle").click()
                     page.locator("#rotate-left").click();page.locator("#zoom-in").click();page.locator("#reset-view").click()
                 assert not errors,errors
                 page.unroute("**/api/v1/predict")
@@ -44,7 +61,7 @@ def main():
                 page.get_by_text("Busy; retry.",exact=True).wait_for()
                 page.locator("#clear").click()
                 assert page.locator("#analyze").is_disabled()
-                print(f"PASS {width}px browser upload, response, Grad-CAM, camera controls, error, reset; fixture only",flush=True)
+                print(f"PASS {width}px browser upload, response, Grad-CAM, focus, architecture, fullscreen, camera, error, reset; fixture only",flush=True)
                 page.close()
             browser.close()
     finally:

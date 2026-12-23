@@ -85,3 +85,5 @@ Open http://127.0.0.1:7860/ and http://127.0.0.1:7860/docs. The release template
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Three.js installation](https://threejs.org/manual/pages/installation.html) and [OrbitControls](https://threejs.org/docs/pages/OrbitControls)
 - [TensorFlow](https://www.tensorflow.org/), [Keras](https://keras.io/), [Pillow](https://pillow.readthedocs.io/), [OpenCV](https://opencv.org/)
+
+For UI implementation details, asset credits and the enhanced interaction tests, see [Frontend design and interaction](frontend-design.md).
