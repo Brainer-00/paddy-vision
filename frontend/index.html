@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="theme-color" content="#f2f3eb"/>
+  <meta name="description" content="Compare two paper-derived rice leaf classifiers using a shared test dataset."/>
+  <title>Paddy Vision — Rice leaf research</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">PV</span><span>Paddy<span class="brand-light">Vision</span></span></a>
+    <nav aria-label="Page navigation"><a href="#experiment">Experiment</a><a href="#benchmark">Benchmark</a><a href="#research">Research</a></nav>
+    <div class="status" id="status" role="status"><span class="status-dot"></span><span>Checking models…</span></div>
+  </header>
+  <main class="shell">
+    <section class="intro" id="experiment">
+      <div><p class="eyebrow">RICE LEAF CLASSIFICATION · COMPARATIVE STUDY</p>
+      <h1>One leaf.<br/><em>Two perspectives.</em></h1>
+      <p class="lede">Explore how a high-capacity residual network and a lightweight attention network interpret the same rice leaf image.</p></div>
+      <div class="study-note"><span class="study-label">THE EXPERIMENT</span><strong>4 classes <span>·</span> 2 models</strong><p>Shared dataset, shared image preparation, independent predictions.</p></div>
+    </section>
+    <div class="workspace">
+      <aside class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><h2 id="input-title">Leaf specimen</h2><span class="tag">INPUT</span></div>
+        <label id="drop-zone" class="drop" for="file">
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp"/>
+          <div id="upload-empty"><div class="upload-icon" aria-hidden="true"></div><strong>Upload a leaf image</strong><span>or drag and drop</span><small>JPG, PNG, WebP · up to 10 MB</small></div>
+          <img id="preview" alt="Selected rice leaf" hidden/>
+        </label>
+        <div class="file-line"><span id="filename">No image selected</span><button type="button" id="clear" class="textbtn" hidden>Remove</button></div>
+        <label class="switch-line"><input type="checkbox" id="explain" checked/> <span>Generate attention maps</span></label>
+        <button type="button" class="primary" id="analyze" disabled>Analyze leaf <span aria-hidden="true">↗</span></button>
+        <p class="message" id="message" role="status" aria-live="polite">Upload an image to begin.</p>
+        <hr/>
+        <h3>Recognized conditions</h3>
+        <ul class="conditions"><li><i class="swatch brown"></i>Brown spot</li><li><i class="swatch healthy"></i>Healthy</li><li><i class="swatch blast"></i>Leaf blast</li><li><i class="swatch tungro"></i>Tungro</li></ul>
+        <p class="fine">Research prototype. It cannot identify diseases outside these four classes; model confidence is not diagnostic certainty.</p>
+      </aside>
+      <section class="scene-panel" aria-label="Interactive 3D model comparison">
+        <div class="scene-head"><div><span class="scene-label">INTERACTIVE COMPARISON</span><h2>Specimen laboratory</h2></div><button id="reset-view" class="scene-button">Reset view ↻</button></div>
+        <div id="scene"><div class="scene-fallback" id="scene-fallback" hidden>3D rendering is unavailable on this device. Predictions and comparisons remain accessible below.</div><p id="scene-tip" role="status"></p></div>
+        <div class="scene-foot"><div class="model-key"><span><i class="key-resnet"></i>ResNet50</span><span><i class="key-dbla"></i>DBLA-MobileNetV2</span></div><div class="view-controls" aria-label="3D controls"><button id="rotate-left" title="Rotate left" aria-label="Rotate left">‹</button><button id="rotate-right" title="Rotate right" aria-label="Rotate right">›</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><span class="gesture">Drag to rotate · Scroll to zoom</span></div>
+      </section>
+    </div>
+    <section class="results" aria-labelledby="result-title">
+      <div class="section-header"><div><p class="eyebrow">LIVE ANALYSIS</p><h2 id="result-title">Model predictions</h2></div><span id="agreement" class="tag">Awaiting image</span></div>
+      <div class="result-grid" id="results" aria-live="polite"></div>
+      <p class="fine">Live prediction times include image preprocessing and one forward pass. Grad-CAM uses an additional pass and highlights regions associated with the predicted class, not a disease segmentation.</p>
+    </section>
+    <section id="benchmark" class="benchmark panel">
+      <div class="section-header"><div><p class="eyebrow">HELD-OUT TEST RESULTS</p><h2>Accuracy versus efficiency</h2></div><span class="tag" id="benchmark-tag">Verified release pending</span></div>
+      <p class="fine" id="benchmark-note">Benchmark figures will appear only after both trained models and their evaluation evidence are verified.</p>
+      <div class="table-scroll"><table><thead><tr><th>Metric</th><th>ResNet50</th><th>DBLA-MobileNetV2</th></tr></thead><tbody id="benchmark-rows"></tbody></table></div>
+    </section>
+    <section id="research" class="research">
+      <div class="section-header"><div><p class="eyebrow">RESEARCH FOUNDATIONS</p><h2>Two published approaches</h2></div><a class="textbtn" href="https://github.com/Brainer-00/paddy-vision" target="_blank" rel="noopener">Repository ↗</a></div>
+      <div class="paper-grid">
+        <article class="panel paper"><span class="tag">IEEE ACCESS · 2025</span><h3>Exploring Deep Learning and Explainable AI for Precise Rice Leaf Disease Detection and Classification</h3><p>Residual feature extraction and a dense classification head. The shared RGB benchmark adapts the selected ResNet50 method to four classes.</p><a href="https://doi.org/10.1109/ACCESS.2025.3609671" target="_blank" rel="noopener">Read research paper ↗</a></article>
+        <article class="panel paper"><span class="tag">IEEE ACCESS · 2026</span><h3>DBLA-MobileNetV2: Real-Time Rice Leaf Disease Detection on Edge Devices With Dual-Branch Lightweight Attention</h3><p>Shallow and deep MobileNetV2 features with squeeze-and-excitation attention, fused into a lightweight classifier.</p><a href="https://doi.org/10.1109/ACCESS.2026.3662799" target="_blank" rel="noopener">Read research paper ↗</a></article>
+      </div>
+    </section>
+    <footer><span>Paddy Vision · Academic research prototype</span><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

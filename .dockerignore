@@ -1,0 +1,11 @@
+.git
+data
+runs
+**/__pycache__
+**/*.keras
+**/*.zip
+frontend/node_modules
+frontend/dist
+.venv
+.env*
+release-local

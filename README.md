@@ -70,3 +70,13 @@ The synthetic integration test exercises training, interruption/resume, inferenc
 - [ ] Hugging Face Hub and public Space API
 - [ ] Interactive Three.js frontend
 - [ ] Final report, video and presentation
+
+## Deployment branch
+
+This branch adds a Docker-ready Hugging Face Space backend and Three.js frontend without changing the frozen training implementation. Keep the in-progress Colab run on its recorded revision; do not switch it to this branch.
+
+- [Deployment, API and local setup](docs/deployment.md)
+- [Assignment checklist](docs/requirements-checklist.md)
+- [Final report and presentation plan](docs/report-outline.md)
+
+A verified final Colab export is required to enable predictions. No preliminary results or random test weights are served as research outcomes. The Space and live model links are pending final artifact audit and publication.
