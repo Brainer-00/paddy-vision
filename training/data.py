@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from PIL import Image, ImageOps
-from . import CLASSES
+from paddy import CLASSES
 
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp'}
 

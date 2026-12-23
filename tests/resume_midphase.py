@@ -6,8 +6,8 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 from paddy import CLASSES
-from paddy.data import make_manifest
-import paddy.train as training
+from training.data import make_manifest
+import training.train as training
 
 with tempfile.TemporaryDirectory() as directory:
     p=Path(directory);root=p/'data';rng=np.random.default_rng(7)

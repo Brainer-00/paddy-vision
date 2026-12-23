@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import zipfile
 from pathlib import Path
-from . import CLASSES
+from paddy import CLASSES
 from .acquire import filehash
 
 

@@ -11,12 +11,35 @@ function label() {
   theme.setAttribute('aria-label', theme.title);
 }
 label();
-theme.onclick = () => {
+function changeTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   label();
   try {
     localStorage.setItem('paddy-theme', root.dataset.theme);
   } catch {}
+}
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+theme.onclick = () => {
+  if (!document.startViewTransition || motion.matches) return changeTheme();
+  const rect = theme.getBoundingClientRect();
+  const x = rect.left + rect.width / 2,
+    y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('changing-theme');
+  const transition = document.startViewTransition(changeTheme);
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [0, radius].map((r) => 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)') },
+        {
+          duration: 480,
+          easing: 'cubic-bezier(.4,0,.2,1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    })
+    .catch(() => {});
+  transition.finished.finally(() => root.classList.remove('changing-theme'));
 };
 const menu = document.querySelector('#menu');
 function toggle(open) {
@@ -58,5 +81,17 @@ function progress() {
     links.forEach((a) => a.classList.toggle('current', a === active));
   }
 }
-window.addEventListener('scroll', progress, { passive: true });
+let queued = false;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      progress();
+      queued = false;
+    });
+  },
+  { passive: true },
+);
 progress();

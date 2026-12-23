@@ -31,12 +31,23 @@ function graph(key) {
     max = higher ? 1 : Math.max(...models.map((m) => m[key]));
   for (const button of $('metrics').children)
     button.setAttribute('aria-pressed', button.dataset.key === key);
+  const previous = Array.from($('bars').querySelectorAll('.fill'), (el) => el.style.width);
   $('bars').innerHTML = models
     .map(
       (m) =>
         `<div class="${m.architecture}"><b>${NAMES[m.architecture]}</b><strong>${fmt[key][1](m[key])}</strong><div class="track"><div class="fill" style="width:${(m[key] / max) * 100}%"></div></div></div>`,
     )
     .join('');
+  if (previous.length && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('bars')
+      .querySelectorAll('.fill')
+      .forEach((el, i) => {
+        el.style.animation = 'none';
+        el.animate([{ width: previous[i] }, { width: el.style.width }], {
+          duration: 550,
+          easing: 'cubic-bezier(.22,.72,.22,1)',
+        });
+      });
   $('meaning').textContent = higher
     ? 'Higher is better. Scale from 0 to 100%.'
     : 'Lower is better. Scale from zero to the larger value.';

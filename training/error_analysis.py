@@ -9,11 +9,11 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from PIL import Image
-from . import CLASSES
+from paddy import CLASSES
 from .acquire import filehash
-from .models import normalize,CAM_LAYERS
-from .preprocessing import load_image
-from .inference import gradcam
+from paddy.models import normalize,CAM_LAYERS
+from paddy.preprocessing import load_image
+from paddy.inference import gradcam
 
 
 def explain(root,run_dir,evaluation,output):

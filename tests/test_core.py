@@ -10,14 +10,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from paddy import CLASSES
-from paddy.data import make_manifest,read_manifest
+from training.data import make_manifest,read_manifest
 from paddy.preprocessing import load_image
 
 class DataTests(unittest.TestCase):
     def test_pinned_importer_label_mapping(self):
         import pyarrow as pa
         import pyarrow.parquet as pq
-        from paddy.acquire import extract
+        from training.acquire import extract
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)
             buffer=io.BytesIO()
@@ -32,8 +32,8 @@ class DataTests(unittest.TestCase):
             self.assertTrue((base/'provenance.csv').exists())
 
     def test_portable_manifest_detects_source_mutation(self):
-        from paddy.portable import restore,FIELDS
-        from paddy.acquire import filehash
+        from training.portable import restore,FIELDS
+        from training.acquire import filehash
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp);root=base/'raw';rows=[]
             codes='T V E'.replace(' ','')*4

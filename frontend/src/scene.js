@@ -231,6 +231,7 @@ export function createScene(container) {
       root.add(label);
       texts.push(label);
     };
+    const decks = [];
     const stack = (x, y, z, n, color, width = 0.6) => {
       const geom = new RoundedBoxGeometry(width, 0.7, 0.11, 2, 0.035),
         mesh = new THREE.InstancedMesh(geom, color, n),
@@ -239,6 +240,7 @@ export function createScene(container) {
         matrix.makeTranslation(x + i * 0.11, y, z - i * 0.045);
         mesh.setMatrixAt(i, matrix);
       }
+      decks.push(mesh);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       root.add(mesh);
@@ -372,7 +374,17 @@ export function createScene(container) {
       text('Fusion', [1.16, 1.91, 0.2]);
       text('Softmax', [1.86, 1.03, 0.27]);
     }
-    return { root, texts };
+    // The dots illustrate information flow. They never encode activation magnitudes.
+    const flows = [];
+    const bead = new THREE.SphereGeometry(0.047, 12, 8);
+    const glow = new THREE.MeshBasicMaterial({ color: accent });
+    for (const edge of root.children.filter((o) => o.geometry?.type === 'TubeGeometry')) {
+      const dot = new THREE.Mesh(bead, glow);
+      dot.visible = false;
+      root.add(dot);
+      flows.push({ dot, path: edge.geometry.parameters.path });
+    }
+    return { root, texts, flows, decks };
   }
   for (let i = 0; i < 2; i++) {
     const arch = archs[i],
@@ -499,6 +511,7 @@ export function createScene(container) {
   const tip = document.getElementById('scene-tip'),
     raycaster = new THREE.Raycaster(),
     mouse = new THREE.Vector2();
+  let flowEnd = 0;
   let focus = 'both',
     mode = 'specimen',
     currentImage = null,
@@ -581,6 +594,21 @@ export function createScene(container) {
     last = now;
     if (!visible || document.hidden) return;
     let animated = false;
+    if (mode === 'architecture' && !reduceMotion && now < flowEnd) {
+      // The current frame timestamp can precede a click in the same frame.
+      const t = Math.max(0, 1 - (flowEnd - now) / 3600);
+      for (const g of groups)
+        for (const { dot, path } of g.architecture.flows) {
+          path.getPointAt((t * 3) % 1, dot.position);
+          dot.position.z += 0.09;
+          dot.visible = true;
+        }
+      animated = true;
+    } else if (flowEnd) {
+      for (const g of groups) for (const { dot } of g.architecture.flows) dot.visible = false;
+      flowEnd = 0;
+      animated = true;
+    }
     if (move) {
       move.elapsed += dt;
       const t = Math.min(1, move.elapsed / move.duration),
@@ -608,10 +636,16 @@ export function createScene(container) {
     );
     for (const g of groups) {
       const target = mode === 'architecture' ? g.architecture.root : g.stand;
-      if (target.scale.y < 1) {
-        target.scale.y = Math.min(1, target.scale.y + dt * 1.8);
+      if (target.userData.entry < 1) {
+        target.userData.entry = Math.min(1, target.userData.entry + dt * 1.72);
+        const distance = (1 - target.userData.entry) ** 3;
+        target.position.y = -0.22 * distance;
+        target.rotation.y = (g.arch === 'dbla' ? 1 : -1) * distance * 0.4;
+        for (const [i, deck] of g.architecture.decks.entries())
+          deck.position.z = (i + 1) * distance * 0.32;
         animated = true;
       }
+      if (!dirty && !animated) continue;
       const focused = focus === g.arch || focus === 'both';
       g.label.element.style.visibility = focused ? 'visible' : 'hidden';
       for (const label of g.architecture.texts)
@@ -661,16 +695,16 @@ export function createScene(container) {
   const first = cameraGoal();
   transition(first.position, first.target, true);
   frameId = requestAnimationFrame(frame);
-  function updateTextures() {
+  function updateTextures(refresh = true) {
     groups.forEach((g, i) => {
       const prediction = currentPredictions[i];
       g.sample.visible = !currentImage;
       g.mount.visible = !!currentImage;
-      if (g.photo.material.map) {
+      if (refresh && g.photo.material.map) {
         g.photo.material.map.dispose();
         g.photo.material.map = null;
       }
-      if (currentImage) {
+      if (refresh && currentImage) {
         g.photo.material.map = colorTexture(
           heatCanvas(currentImage, showHeat ? prediction?.heatmap : null),
         );
@@ -693,27 +727,32 @@ export function createScene(container) {
     });
     dirty = true;
   }
-  function set(image, predictions = []) {
+  function set(image, predictions = [], heat = false) {
     currentImage = image;
     currentPredictions = predictions;
-    if (!predictions.some((m) => m.heatmap)) showHeat = false;
+    showHeat = heat && predictions.some((m) => m.heatmap);
     updateTextures();
   }
   function setHeatmap(enabled) {
-    showHeat = enabled && currentPredictions.some((m) => m.heatmap);
+    const next = enabled && currentPredictions.some((m) => m.heatmap);
+    if (showHeat === next) return;
+    showHeat = next;
     updateTextures();
   }
   function setMode(next) {
+    if (next === 'architecture' && !reduceMotion) flowEnd = performance.now() + 3600;
+    if (mode === next) return;
     mode = next;
     groups.forEach((g) => {
       g.stand.visible = next === 'specimen';
       g.architecture.root.visible = next === 'architecture';
-      if (!reduceMotion) (g.stand.visible ? g.stand : g.architecture.root).scale.y = 0.68;
+      if (!reduceMotion) (g.stand.visible ? g.stand : g.architecture.root).userData.entry = 0;
     });
     tip.textContent = '';
-    updateTextures();
+    updateTextures(false);
   }
   function setFocus(next) {
+    if (mode === 'architecture' && !reduceMotion) flowEnd = performance.now() + 3600;
     focus = next;
     const goal = cameraGoal(next);
     transition(goal.position, goal.target);

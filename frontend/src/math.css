@@ -1,1 +1,46 @@
-@import "katex/dist/katex.min.css";
+@import 'katex/dist/katex.min.css';
+
+/* Inline expressions share the paragraph baseline. KaTeX bases are unbreakable
+   groups, with legal breaks between relations and operators. */
+.notes .katex {
+  font-size: 1.08em;
+  overflow: visible;
+  white-space: normal;
+}
+.notes p .katex {
+  display: inline;
+}
+.formula {
+  border-left: 3px solid var(--a);
+  container-type: inline-size;
+}
+.formula .katex-display {
+  margin: 0.42em 0;
+}
+.formula .katex-display > .katex > .katex-html {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  row-gap: 0.85em;
+  white-space: normal;
+}
+.formula .katex-display > .katex > .katex-html > .katex-base {
+  flex: none;
+}
+.notes h2 {
+  scroll-margin-top: 108px;
+}
+.notes section:target h2 {
+  animation: mark 0.75s ease-out;
+}
+@keyframes mark {
+  from {
+    color: var(--gold);
+  }
+}
+@container (max-width:420px) {
+  .formula .katex {
+    font-size: 0.97em;
+  }
+}

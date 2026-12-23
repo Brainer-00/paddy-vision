@@ -20,9 +20,9 @@ from scipy.stats import binomtest
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix,
                              log_loss, balanced_accuracy_score, roc_auc_score)
 from paddy import CLASSES
-from paddy.compare import cluster_bootstrap
-from paddy.data import read_manifest
-from paddy.evaluate import calibration, estimate_macs
+from training.compare import cluster_bootstrap
+from training.data import read_manifest
+from training.evaluate import calibration, estimate_macs
 from .release import ARCHS, file_sha, read_json, stage_bundle, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,7 +139,7 @@ def audit(bundle, receipt, data_root, output, replay=False):
                 require(not kconfig.get("compile_config"), "Optimizer-inclusive model")
             if replay:
                 import tensorflow as tf
-                from paddy.pipeline import dataset
+                from training.pipeline import dataset
                 from paddy.models import CAM_LAYERS, build
                 from paddy.inference import gradcam
                 with tf.device("/CPU:0"):

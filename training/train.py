@@ -13,10 +13,10 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 import tensorflow as tf
-from . import CLASSES
+from paddy import CLASSES
 from .acquire import filehash
 from .data import read_manifest
-from .models import ARCHITECTURES, build, unfreeze_tail
+from paddy.models import ARCHITECTURES, build, unfreeze_tail
 from .pipeline import dataset
 from .preflight import package_versions
 

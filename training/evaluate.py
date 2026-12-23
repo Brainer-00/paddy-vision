@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, log_loss, balanced_accuracy_score, roc_auc_score
-from . import CLASSES
+from paddy import CLASSES
 from .data import read_manifest
 from .acquire import filehash
 from .pipeline import dataset

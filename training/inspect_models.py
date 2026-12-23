@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import tensorflow as tf
-from .models import build, ARCHITECTURES
+from paddy.models import build, ARCHITECTURES
 from .evaluate import estimate_macs
 
 

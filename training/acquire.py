@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.request import urlopen
 from PIL import Image
-from . import CLASSES
+from paddy import CLASSES
 
 REPO = 'Project-AgML/paddy_disease_classification'
 REVISION = 'e7cd4e729b637a24d3b66fbf3cf2ead4761d5c33'

@@ -6,14 +6,14 @@ import json
 import numpy as np
 from PIL import Image
 from paddy import CLASSES
-from paddy.data import make_manifest
-import paddy.train as training
-from paddy.evaluate import evaluate
-from paddy.compare import compare
+from training.data import make_manifest
+import training.train as training
+from training.evaluate import evaluate
+from training.compare import compare
 from paddy.inference import predict
-from paddy.plots import plots
-from paddy.export import export
-from paddy.error_analysis import explain
+from training.plots import plots
+from training.export import export
+from training.error_analysis import explain
 
 with tempfile.TemporaryDirectory() as d:
     p=Path(d);root=p/'data';rng=np.random.default_rng(123)

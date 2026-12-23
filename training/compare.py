@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 from scipy.stats import binomtest
-from . import CLASSES
+from paddy import CLASSES
 from .acquire import filehash
 
 

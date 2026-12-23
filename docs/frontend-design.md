@@ -7,7 +7,7 @@ Paddy Vision's interface uses a restrained laboratory-inspired visual language: 
 Five Vite entries share one header, footer and theme preference. The site
 honors reduced motion, supports a manual pause and stops hero rendering
 offscreen. The illustration is independent of the trained models.
-The live lab uses the same origin as FastAPI. Static results use audited
+The lab’s four-stage architecture walkthrough animates schematic connections independently of predictions. The live lab uses the same origin as FastAPI. Static results use audited
 aggregate files so the presentation remains available without weights.
 The equation page compiles the numbered sections of the trusted project
 notes with [KaTeX](https://katex.org/) at build time. It includes MathML

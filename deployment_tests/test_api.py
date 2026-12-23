@@ -27,13 +27,20 @@ class FakePredictor:
     def __init__(self,arch): self.arch=arch
     def predict_pil(self,image,include_heatmap=False):
         assert image.mode=="RGB"
-        return {"architecture":self.arch,"predicted":"healthy","confidence":.7,"probabilities":dict(zip(CLASSES,[.1,.7,.1,.1]))}, [[0.,1.],[.5,.2]] if include_heatmap else None
+        return {"prediction_ms":1.0,"explanation_ms":2.0 if include_heatmap else None,"architecture":self.arch,"predicted":"healthy","confidence":.7,"probabilities":dict(zip(CLASSES,[.1,.7,.1,.1]))}, [[0.,1.],[.5,.2]] if include_heatmap else None
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self.service=DualModelService(fake_release(),{arch:FakePredictor(arch) for arch in ARCHS})
         self.client=TestClient(create_app(self.service))
         self.client.__enter__()
+    def test_single_prediction_per_classifier(self):
+        predictor = self.service.predictors["dbla"]
+        with patch.object(predictor, "predict_pil", wraps=predictor.predict_pil) as call:
+            self.assertEqual(self.post(jpeg(), "true").status_code, 200)
+            self.assertEqual(call.call_count, 1)
+            self.assertTrue(call.call_args.kwargs["include_heatmap"])
+
     def tearDown(self): self.client.__exit__(None,None,None)
     def post(self,raw,explain="false"):
         return self.client.post("/api/v1/predict",files={"image":("test.jpg",raw,"image/jpeg")},data={"explain":explain})

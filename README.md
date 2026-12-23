@@ -44,7 +44,8 @@ and comparison with the papers.
 
 | Folder | Responsibility |
 |---|---|
-| `paddy/` | ML architectures, preprocessing, training, inference, evaluation |
+| `paddy/` | Model architectures, class mapping, preprocessing, inference and Grad-CAM |
+| `training/` | Offline data preparation, training, evaluation, comparisons and export |
 | `configs/` | Frozen primary protocol, quarantined samples, optional ablation |
 | `notebooks/` | Colab training and experiment export |
 | `results/` | Data/architecture evidence and final benchmark (no raw images or weights) |
@@ -90,28 +91,30 @@ Use Python 3.11 or 3.12. For a fresh local CPU environment, install requirements
 
 Download the pinned Paddy Doctor dataset (~820 MB, verified archives), and restore exact original audit membership. The portable byte-hash manifest avoids JPEG decoder drift; the historical duplicate audit remains unchanged.
 
-    python -m paddy.acquire --cache data/downloads --root data/raw
-    python -m paddy.portable --root data/raw --output data/portable-split.csv
+    python -m training.acquire --cache data/downloads --root data/raw
+    python -m training.portable --root data/raw --output data/portable-split.csv
 
 Primary controlled shared RGB experiment:
 
-    python -m paddy.train --model resnet50 --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/resnet50 --resume
-    python -m paddy.train --model dbla --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/dbla --resume
+    python -m training.train --model resnet50 --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/resnet50 --resume
+    python -m training.train --model dbla --root data/raw --manifest data/portable-split.csv --config configs/benchmark.json --output runs/dbla --resume
 
 Evaluate **both** on the same CPU/runtime and thread configuration after both are trained:
 
-    python -m paddy.evaluate --root data/raw --manifest data/portable-split.csv --run runs/resnet50 --output runs/evaluation/eval-resnet50 --resume
-    python -m paddy.evaluate --root data/raw --manifest data/portable-split.csv --run runs/dbla --output runs/evaluation/eval-dbla --resume
-    python -m paddy.compare --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/comparison
-    python -m paddy.plots --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/figures --train-a runs/resnet50 --train-b runs/dbla
-    python -m paddy.error_analysis --root data/raw --run-dir runs --evaluation runs/evaluation --output runs/evaluation/gradcam
-    python -m paddy.export --run-dir runs --evaluation runs/evaluation --manifest data/portable-split.csv --output runs/evaluation/paddy-vision-inference-and-evidence.zip
+    python -m training.evaluate --root data/raw --manifest data/portable-split.csv --run runs/resnet50 --output runs/evaluation/eval-resnet50 --resume
+    python -m training.evaluate --root data/raw --manifest data/portable-split.csv --run runs/dbla --output runs/evaluation/eval-dbla --resume
+    python -m training.compare --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/comparison
+    python -m training.plots --a runs/evaluation/eval-resnet50 --b runs/evaluation/eval-dbla --output runs/evaluation/figures --train-a runs/resnet50 --train-b runs/dbla
+    python -m training.error_analysis --root data/raw --run-dir runs --evaluation runs/evaluation --output runs/evaluation/gradcam
+    python -m training.export --run-dir runs --evaluation runs/evaluation --manifest data/portable-split.csv --output runs/evaluation/paddy-vision-inference-and-evidence.zip
 
 Optional preregistered secondary experiment: use configs/edge-ablation.json for both architectures in separate training/evaluation directories. This was specified before the primary test and was not run. It is optional, doubles training work, and is not an exact reproduction of either paper. Do not tune the primary result on the test set.
 
 Single image inference:
 
     python -m paddy.inference --run runs/dbla --image path/to/image.jpg --heatmap runs/heatmap.npy
+
+The Colab notebook checks out the original audited revision. Its historical `paddy.*` training commands belong to that revision. The current branch uses `training.*` for offline work.
 
 ## Validation and limitations
 

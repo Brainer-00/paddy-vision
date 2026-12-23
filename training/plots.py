@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from . import CLASSES
+from paddy import CLASSES
 
 
 def plots(a,b,output,train_a=None,train_b=None):

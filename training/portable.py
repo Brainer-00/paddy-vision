@@ -6,7 +6,7 @@ import json
 import re
 import struct
 from pathlib import Path
-from . import CLASSES
+from paddy import CLASSES
 from .acquire import filehash
 
 FIELDS = ['path', 'label', 'split', 'sha256_bytes', 'group']

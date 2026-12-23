@@ -1,5 +1,6 @@
 """Single-image inference and class-score Grad-CAM for either checkpoint."""
 import argparse
+import time
 import json
 import numpy as np
 from pathlib import Path
@@ -23,7 +24,7 @@ def gradcam(model, x, layer, class_index):
 
 
 class Predictor:
-    """Load once, then reuse for individual uploaded images in the future Space API."""
+    """Load once, then reuse for individual uploaded images in the Space API."""
     def __init__(self,directory):
         directory=Path(directory)
         self.meta=json.loads((directory/'metadata.json').read_text())
@@ -36,6 +37,7 @@ class Predictor:
             raise ValueError('Checkpoint and input/class contract differ.')
 
     def predict_pil(self,image,include_heatmap=False):
+        started = time.perf_counter()
         pixels=prepare_image(image,self.cfg['image_size'],self.cfg['preprocessing'])
         x=normalize(tf.convert_to_tensor(pixels[None],tf.float32),self.arch)
         prob=self.model(x,training=False).numpy()[0]
@@ -43,7 +45,10 @@ class Predictor:
             raise ValueError('Invalid model probabilities')
         idx=int(prob.argmax())
         result={'architecture':self.arch,'predicted':CLASSES[idx],'confidence':float(prob[idx]),'probabilities':dict(zip(CLASSES,map(float,prob)))}
+        scored = time.perf_counter()
         heat=gradcam(self.model,x,CAM_LAYERS[self.arch],idx) if include_heatmap else None
+        result["prediction_ms"] = round((scored - started) * 1000, 3)
+        result["explanation_ms"] = round((time.perf_counter() - scored) * 1000, 3) if include_heatmap else None
         return result,heat
 
 

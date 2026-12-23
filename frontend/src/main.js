@@ -14,6 +14,17 @@ import { applyIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 applyIcons();
 const plot = createScene($('scene'));
+// Track the active control as text, viewport and fullscreen dimensions change.
+for (const group of document.querySelectorAll('.view-mode,.view-select')) {
+  const align = () => {
+    const button = group.querySelector('.active');
+    group.style.setProperty('--left', button.offsetLeft + 'px');
+    group.style.setProperty('--width', button.offsetWidth + 'px');
+  };
+  new ResizeObserver(align).observe(group);
+  new MutationObserver(align).observe(group, { subtree: true, attributeFilter: ['class'] });
+  align();
+}
 let ready = false,
   selected = null,
   source = null,
@@ -149,6 +160,33 @@ async function refresh() {
   }
   buttons();
 }
+const steps = [
+  [
+    'Input',
+    'Both networks take a 224 × 224 RGB image. A subtracts ImageNet channel means in BGR order. B maps intensities to [−1, 1].',
+  ],
+  [
+    'Feature extraction',
+    'A adds a shortcut to a bottleneck of three convolutions. B separates spatial filtering from channel mixing.',
+  ],
+  [
+    'Feature selection',
+    'A flattens 7 × 7 × 2,048 features. B weights channels separately at 28 × 28 × 32 and 7 × 7 × 1,280, then pools and joins them.',
+  ],
+  [
+    'Classification',
+    'A uses 256 hidden units. B uses 512 then 256. Each classifier converts four logits to probabilities with softmax.',
+  ],
+];
+let step = 0;
+function explainStep(offset) {
+  step = (step + offset + steps.length) % steps.length;
+  $('stage').textContent = step + 1 + ' / ' + steps.length + '   ·   ' + steps[step][0];
+  $('paths').textContent = steps[step][1];
+  plot?.setMode('architecture');
+}
+$('next-step').onclick = () => explainStep(1);
+$('back-step').onclick = () => explainStep(-1);
 function setMode(next) {
   mode = next;
   $('scene-body').dataset.visualization = next;
@@ -157,7 +195,9 @@ function setMode(next) {
     b.classList.toggle('active', active);
     b.setAttribute('aria-pressed', String(active));
   });
-  plot?.setMode(next);
+  $('walk').hidden = next !== 'architecture';
+  if (next === 'architecture') explainStep(0);
+  else plot?.setMode(next);
   $('scene-mode-hint').textContent =
     next === 'specimen' ? 'Specimen view' : 'Architecture schematic · not to scale';
   buttons();
@@ -182,7 +222,6 @@ function clear() {
   pill('agreement', 'Awaiting image');
   renderResults();
   plot?.set(null);
-  plot?.setHeatmap(false);
   message(
     ready
       ? 'Upload an image to compare both classifiers.'
@@ -241,7 +280,6 @@ async function analyze() {
   message('Running both classifiers on the uploaded image…', 'loading');
   renderResults([], true);
   plot?.set(source);
-  plot?.setHeatmap(false);
   pill('agreement', 'Analyzing specimen', 'loading', 'loader-circle');
   try {
     const form = new FormData();
@@ -257,8 +295,7 @@ async function analyze() {
     latest = data.models;
     heatEnabled = latest.some((m) => m.heatmap);
     renderResults(latest);
-    plot?.set(source, latest);
-    plot?.setHeatmap(heatEnabled);
+    plot?.set(source, latest, heatEnabled);
     setMode('specimen');
     pill(
       'agreement',

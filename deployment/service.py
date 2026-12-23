@@ -1,5 +1,4 @@
 """Verified, immutable dual-model service. No training or synthetic fallback."""
-import time
 import threading
 from pathlib import Path
 from .release import ARCHS, validate_release, read_json, verify_model_dir
@@ -49,22 +48,16 @@ class DualModelService:
         try:
             outputs = []
             for arch in ARCHS:
-                started = time.perf_counter()
-                prediction, _ = self.predictors[arch].predict_pil(image, include_heatmap=False)
-                prediction["prediction_ms"] = round((time.perf_counter()-started)*1000, 3)
+                # A single prediction supplies both the winning class and its explanation.
+                prediction, heat = self.predictors[arch].predict_pil(image, include_heatmap=explain)
                 if explain:
                     import numpy as np
-                    started = time.perf_counter()
-                    # Reuse the same inference/preprocessing path for Grad-CAM.
-                    _, heat = self.predictors[arch].predict_pil(image, include_heatmap=True)
                     heat = np.asarray(heat)
                     if heat.ndim != 2 or not np.isfinite(heat).all() or heat.size > 4096:
                         raise ValueError("Invalid attribution map")
                     prediction["heatmap"] = np.clip(heat, 0, 1).round(5).tolist()
-                    prediction["explanation_ms"] = round((time.perf_counter()-started)*1000, 3)
                 else:
                     prediction["heatmap"] = None
-                    prediction["explanation_ms"] = None
                 outputs.append(prediction)
             return {"models": outputs, "agree": outputs[0]["predicted"] == outputs[1]["predicted"],
                     "source_revision": self.release["source_revision"]}

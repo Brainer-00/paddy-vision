@@ -1,9 +1,9 @@
 import tensorflow as tf
 import numpy as np
 from pathlib import Path
-from . import CLASSES
-from .preprocessing import load_image
-from .models import normalize
+from paddy import CLASSES
+from paddy.preprocessing import load_image
+from paddy.models import normalize
 
 
 def dataset(rows, root, split, config, architecture):

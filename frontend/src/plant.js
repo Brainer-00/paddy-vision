@@ -157,6 +157,8 @@ function mount() {
     x = 0,
     y = 0,
     spin = 0,
+    detail = false,
+    magnification = 0,
     drag = null,
     active = false,
     id,
@@ -174,11 +176,23 @@ function mount() {
         ? 0
         : x * 0.36 + Math.sin(time * 0.00054) * 0.075 + Math.min(1, scrollY / innerHeight) * 0.86);
     const ease = reduced ? 1 : 1 - Math.exp(-dt * 0.007);
+    const goal = Number(detail);
+    magnification += (goal - magnification) * ease;
+    if (Math.abs(goal - magnification) < 0.001) magnification = goal;
+    camera.zoom = 1 + 1.13 * magnification;
+    camera.position.y = 1.77 * magnification;
+    camera.position.x = 1.12 * magnification * Math.cos(model.rotation.y);
+    camera.updateProjectionMatrix();
     model.rotation.y += (target - model.rotation.y) * ease;
     model.rotation.z = paused ? 0 : Math.sin(time * 0.0008) * 0.018;
     model.rotation.x += ((paused ? 0 : y * 0.16) - model.rotation.x) * ease;
     renderer.render(scene, camera);
-    if (!paused || Math.abs(target - model.rotation.y) > 0.001 || Math.abs(model.rotation.x) > 0.001)
+    if (
+      magnification !== goal ||
+      !paused ||
+      Math.abs(target - model.rotation.y) > 0.001 ||
+      Math.abs(model.rotation.x) > 0.001
+    )
       wake();
   }
   function wake() {
@@ -213,6 +227,18 @@ function mount() {
   };
   document.querySelector('#turn').onclick = () => {
     spin += Math.PI / 2;
+    wake();
+  };
+  const macro = document.querySelector('#macro');
+  macro.onclick = () => {
+    detail = !detail;
+    macro.title = detail ? 'Show whole plant' : 'Inspect rice grains';
+    macro.setAttribute('aria-label', macro.title);
+    macro.setAttribute('aria-pressed', String(detail));
+    macro.innerHTML = detail ? '<i data-lucide="zoom-out"></i>' : '<i data-lucide="zoom-in"></i>';
+    fig.classList.toggle('closeup', detail);
+    fig.querySelector('figcaption span').textContent = detail ? 'Rice grains' : 'Oryza sativa';
+    applyIcons();
     wake();
   };
   const pause = document.querySelector('#pause');

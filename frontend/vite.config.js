@@ -14,7 +14,8 @@ const read = (path) => readFileSync(path, 'utf8');
 
 // Compile only the trusted project notes. Rendering here keeps KaTeX JS out of the browser.
 function equations() {
-  const chapters = read('../docs/mathematics.md').replaceAll('\r', '')
+  const chapters = read('../docs/mathematics.md')
+    .replaceAll('\r', '')
     .split(/^## /m)
     .slice(1)
     .filter((c) => /^\d/.test(c));
@@ -43,7 +44,7 @@ function equations() {
               displayMode,
               throwOnError: true,
             });
-            return displayMode ? '<div class="formula" tabindex="0">' + math + '</div>' : math;
+            return displayMode ? '<div class="formula">' + math + '</div>' : math;
           });
         return block.startsWith('$$') ? formatted : '<p>' + formatted + '</p>';
       });
