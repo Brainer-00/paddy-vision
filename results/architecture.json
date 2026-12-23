@@ -1,0 +1,18 @@
+[
+  {
+    "architecture": "resnet50",
+    "input_size": 224,
+    "parameters": 49279108,
+    "estimated_conv_dense_macs": 3881616384,
+    "estimated_conv_dense_flops": 7763232768,
+    "fp32_raw_parameter_bytes": 197116432
+  },
+  {
+    "architecture": "dbla",
+    "input_size": 224,
+    "parameters": 3473928,
+    "estimated_conv_dense_macs": 300707968,
+    "estimated_conv_dense_flops": 601415936,
+    "fp32_raw_parameter_bytes": 13895712
+  }
+]

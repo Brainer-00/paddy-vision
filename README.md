@@ -27,9 +27,9 @@ Alternatively, manually arrange versioned source images according to the protoco
     data/raw/leaf_blast/
     data/raw/tungro/
 
-    python -m paddy.data --root data/raw --output data/split.csv --seed 42
+    python -m paddy.data --root data/raw --output data/split.csv --seed 42 --exclusions configs/exclusions.json
 
-Review the audit, any reported cross-label conflicts, and actual split counts. Keep the manifest unchanged for both models.
+For the pinned dataset, the exclusions file documents two near-identical field images with conflicting labels. For other datasets, omit this dataset-specific file and audit independently. Review the audit, any reported cross-label conflicts, and actual split counts. Keep the manifest unchanged for both models. Refer to [the actual audit](results/split-summary.json) and [frozen membership](results/frozen-membership.json) before training.
 
 ## Train and evaluate
 
@@ -53,8 +53,29 @@ Output includes class probabilities and optional normalized Grad-CAM heatmap. Th
 - [x] Mathematical formulation and model implementation
 - [x] Dataset split, training, evaluation and inference utilities
 - [x] Instructor approval confirmed by project owner
-- [ ] Acquire/version dataset and audit actual split
+- [x] Acquire and verify pinned dataset
+- [x] Generate and audit frozen train/validation/test membership
 - [ ] Complete measured benchmark and error analysis
 - [ ] Hugging Face Hub + Space API
 - [ ] Interactive Three.js frontend
 - [ ] Report, demo video and presentation
+
+## GPU notebook and evidence figures
+
+[Run the benchmark notebook in Google Colab](https://colab.research.google.com/github/Brainer-00/paddy-vision/blob/main/notebooks/benchmark.ipynb). Select a GPU runtime. Local commands for structural inspection and evidence figures:
+
+    python -m paddy.inspect_models
+    python -m paddy.plots --a runs/eval-resnet50 --b runs/eval-dbla --output runs/figures --train-a runs/resnet50 --train-b runs/dbla
+
+The local CPU integration smoke test, which uses random generated images and no ImageNet download, is separate from the real-data benchmark:
+
+    python -m unittest discover -s tests -v
+    python -m tests.smoke_pipeline
+
+See [architecture measurements](results/architecture.json) for the actual instantiated 224x224 model parameter counts and estimated convolution/dense-only operations. These are structural measurements, not trained-model results.
+
+The real-data smoke test uses only four training images and one optimization step per model (no test data or accuracy claims):
+
+    python -m tests.real_data_smoke
+
+Actual source counts, split audit, manifest fingerprint, and smoke test receipt are in [results](results/README.md). The full benchmark is still pending.

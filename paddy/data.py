@@ -18,7 +18,7 @@ def fingerprint(path):
         image = ImageOps.exif_transpose(source).convert('RGB')
         exact = hashlib.sha256(str(image.size).encode() + image.tobytes()).hexdigest()
         small = image.convert('L').resize((9, 8), Image.Resampling.LANCZOS)
-        pixels = list(small.getdata())
+        pixels = list(small.get_flattened_data()) if hasattr(small, "get_flattened_data") else list(small.getdata())
         dhash = 0
         for y in range(8):
             for x in range(8):
@@ -26,11 +26,13 @@ def fingerprint(path):
         return exact, dhash
 
 
-def make_manifest(root, output, seed=42, distance=3):
+def make_manifest(root, output, seed=42, distance=3, exclusions=None):
     root, output = Path(root), Path(output)
     if output.exists():
         raise FileExistsError(f'Refusing to overwrite frozen manifest: {output}')
     records, seen, duplicates = [], {}, []
+    excluded = exclusions or {}
+    missing = set(excluded)
     for label in CLASSES:
         folder = root / label
         if not folder.is_dir():
@@ -38,8 +40,11 @@ def make_manifest(root, output, seed=42, distance=3):
         for path in sorted(folder.rglob('*')):
             if path.suffix.lower() not in EXTENSIONS or not path.is_file():
                 continue
-            exact, dhash = fingerprint(path)
             rel = path.relative_to(root).as_posix()
+            if rel in excluded:
+                missing.discard(rel)
+                continue
+            exact, dhash = fingerprint(path)
             if exact in seen:
                 previous = seen[exact]
                 if previous['label'] != label:
@@ -49,6 +54,8 @@ def make_manifest(root, output, seed=42, distance=3):
             record = {'path': rel, 'label': label, 'sha256_pixels': exact, 'dhash': dhash}
             seen[exact] = record
             records.append(record)
+    if missing:
+        raise ValueError(f'Exclusion paths not found: {sorted(missing)}')
     # Conservative transitive grouping prevents similar images spanning splits.
     parent = list(range(len(records)))
     def find(i):
@@ -96,7 +103,7 @@ def make_manifest(root, output, seed=42, distance=3):
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows(records)
-    audit = {'seed': seed, 'dhash_distance': distance, 'duplicates_removed': duplicates,
+    audit = {'seed': seed, 'dhash_distance': distance, 'duplicates_removed': duplicates, 'excluded': excluded,
              'counts': {split: dict(Counter(r['label'] for r in records if r['split']==split)) for split in ('train','val','test')}}
     output.with_suffix('.audit.json').write_text(json.dumps(audit, indent=2))
     return audit
@@ -130,5 +137,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root', required=True); p.add_argument('--output', required=True)
     p.add_argument('--seed', type=int, default=42); p.add_argument('--distance', type=int, default=3, choices=range(0,9))
+    p.add_argument('--exclusions', help='JSON mapping of image paths to documented reasons')
     a = p.parse_args()
-    print(json.dumps(make_manifest(a.root, a.output, a.seed, a.distance), indent=2))
+    exclusions=json.loads(Path(a.exclusions).read_text()) if a.exclusions else None
+    print(json.dumps(make_manifest(a.root, a.output, a.seed, a.distance, exclusions), indent=2))

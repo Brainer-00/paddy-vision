@@ -1,0 +1,4 @@
+{
+  "tungro/train-00001-of-00002-04310.jpg": "Quarantined before splitting: dHash near-match with a healthy-labeled image; clinical label not adjudicated.",
+  "healthy/train-00001-of-00002-02676.jpg": "Quarantined before splitting: dHash near-match with a tungro-labeled image; clinical label not adjudicated."
+}

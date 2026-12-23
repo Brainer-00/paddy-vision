@@ -1,0 +1,16 @@
+{
+  "resnet50": {
+    "input_size": 224,
+    "source": "four real training images, one per class",
+    "pretrained_backbone": "imagenet",
+    "one_optimizer_step": "passed",
+    "checkpoint_retained": false
+  },
+  "dbla": {
+    "input_size": 224,
+    "source": "four real training images, one per class",
+    "pretrained_backbone": "imagenet",
+    "one_optimizer_step": "passed",
+    "checkpoint_retained": false
+  }
+}

@@ -13,6 +13,7 @@ from . import CLASSES
 REPO = 'Project-AgML/paddy_disease_classification'
 REVISION = 'e7cd4e729b637a24d3b66fbf3cf2ead4761d5c33'
 SHARDS = tuple(f'data/train-{i:05d}-of-00002.parquet' for i in range(2))
+EXPECTED_HASHES = ('7ff6eae00a1981b6ba78c429b015af77bdcc3e3334a65fab9f5b506253cb89cd', '7dee37a3fe7def24ff48b9bc5c9b71cd285e2bffc8998b083921c397a61f100f')
 LABELS = {3:'leaf_blast',4:'brown_spot',8:'healthy',9:'tungro'}
 EXPECTED = {'leaf_blast':1738,'brown_spot':965,'healthy':1764,'tungro':1088}
 
@@ -84,4 +85,8 @@ if __name__=='__main__':
     p.add_argument('--cache',default='data/downloads');p.add_argument('--root',default='data/raw')
     p.add_argument('--local-shards',nargs=2,help='Two already downloaded parquet files in order')
     a=p.parse_args()
-    print(json.dumps(extract(a.local_shards or download(a.cache),a.root),indent=2))
+    files=a.local_shards or download(a.cache)
+    for file, expected_hash in zip(files, EXPECTED_HASHES):
+        if filehash(file)!=expected_hash:
+            raise ValueError(f'Shard SHA-256 mismatch: {file}. Check revision or remove corrupt cached file.')
+    print(json.dumps(extract(files,a.root),indent=2))

@@ -1,0 +1,31 @@
+{
+  "manifest_sha256": "f09403b055e6c83cf13c7311b3a4cbfe9ac05a106e973df392fc132046b5ee0c",
+  "source_images": 5555,
+  "retained_images": 5508,
+  "exact_duplicates_removed": 45,
+  "quarantined_images": 2,
+  "multi_image_groups": 278,
+  "largest_group": 13,
+  "counts": {
+    "train": {
+      "brown_spot": 667,
+      "healthy": 1224,
+      "leaf_blast": 1210,
+      "tungro": 755
+    },
+    "val": {
+      "brown_spot": 143,
+      "healthy": 262,
+      "leaf_blast": 259,
+      "tungro": 162
+    },
+    "test": {
+      "brown_spot": 143,
+      "healthy": 262,
+      "leaf_blast": 259,
+      "tungro": 162
+    }
+  },
+  "seed": 42,
+  "dhash_distance": 3
+}

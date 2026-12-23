@@ -1,0 +1,210 @@
+{
+  "seed": 42,
+  "dhash_distance": 3,
+  "duplicates_removed": [
+    {
+      "removed": "brown_spot/train-00000-of-00002-02527.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02340.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02640.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02297.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02670.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02268.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02779.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02600.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02821.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02639.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02882.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02386.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02883.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02316.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02901.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02835.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-02996.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02608.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-03067.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02649.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-03119.jpg",
+      "kept": "brown_spot/train-00000-of-00002-03007.jpg"
+    },
+    {
+      "removed": "brown_spot/train-00000-of-00002-03182.jpg",
+      "kept": "brown_spot/train-00000-of-00002-02501.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02484.jpg",
+      "kept": "healthy/train-00001-of-00002-02067.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02635.jpg",
+      "kept": "healthy/train-00001-of-00002-02566.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02776.jpg",
+      "kept": "healthy/train-00001-of-00002-01990.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02860.jpg",
+      "kept": "healthy/train-00001-of-00002-02515.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02982.jpg",
+      "kept": "healthy/train-00001-of-00002-02755.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-02990.jpg",
+      "kept": "healthy/train-00001-of-00002-02086.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03085.jpg",
+      "kept": "healthy/train-00001-of-00002-02812.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03326.jpg",
+      "kept": "healthy/train-00001-of-00002-02369.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03397.jpg",
+      "kept": "healthy/train-00001-of-00002-03355.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03408.jpg",
+      "kept": "healthy/train-00001-of-00002-02569.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03409.jpg",
+      "kept": "healthy/train-00001-of-00002-02086.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03420.jpg",
+      "kept": "healthy/train-00001-of-00002-03360.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03515.jpg",
+      "kept": "healthy/train-00001-of-00002-03389.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03629.jpg",
+      "kept": "healthy/train-00001-of-00002-02946.jpg"
+    },
+    {
+      "removed": "healthy/train-00001-of-00002-03647.jpg",
+      "kept": "healthy/train-00001-of-00002-03047.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-00438.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00382.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-00864.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00796.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01329.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00846.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01389.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00498.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01486.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00696.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01506.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-01195.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01692.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00697.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01699.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-01572.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01852.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00676.jpg"
+    },
+    {
+      "removed": "leaf_blast/train-00001-of-00002-01946.jpg",
+      "kept": "leaf_blast/train-00001-of-00002-00340.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-04664.jpg",
+      "kept": "tungro/train-00001-of-00002-04215.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-04919.jpg",
+      "kept": "tungro/train-00001-of-00002-04544.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-04982.jpg",
+      "kept": "tungro/train-00001-of-00002-04686.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-05017.jpg",
+      "kept": "tungro/train-00001-of-00002-04314.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-05037.jpg",
+      "kept": "tungro/train-00001-of-00002-04814.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-05087.jpg",
+      "kept": "tungro/train-00001-of-00002-04795.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-05173.jpg",
+      "kept": "tungro/train-00001-of-00002-05052.jpg"
+    },
+    {
+      "removed": "tungro/train-00001-of-00002-05186.jpg",
+      "kept": "tungro/train-00001-of-00002-04326.jpg"
+    }
+  ],
+  "excluded": {
+    "tungro/train-00001-of-00002-04310.jpg": "Quarantined before splitting: dHash near-match with a healthy-labeled image; clinical label not adjudicated.",
+    "healthy/train-00001-of-00002-02676.jpg": "Quarantined before splitting: dHash near-match with a tungro-labeled image; clinical label not adjudicated."
+  },
+  "counts": {
+    "train": {
+      "brown_spot": 667,
+      "healthy": 1224,
+      "leaf_blast": 1210,
+      "tungro": 755
+    },
+    "val": {
+      "brown_spot": 143,
+      "healthy": 262,
+      "leaf_blast": 259,
+      "tungro": 162
+    },
+    "test": {
+      "brown_spot": 143,
+      "healthy": 262,
+      "leaf_blast": 259,
+      "tungro": 162
+    }
+  }
+}
