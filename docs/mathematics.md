@@ -230,3 +230,32 @@ One-vs-rest ROC AUC for each class is the area under the true-positive versus fa
 For paired group-bootstrap inference, within each class sample the detected image groups with replacement, retaining all paired predictions in each sampled group. Form each model's resampled confusion matrix, compute accuracy and macro F1, and take the 2.5th and 97.5th percentiles across 2,000 paired resamples. For model difference $\Delta$, compute the difference inside each bootstrap replicate. The bootstrap assumes independence across detected groups, which is not assured when plant/site metadata is absent.
 
 Training objective and checkpoint selection differ deliberately: Keras optimizes cross-entropy plus any architecture-specific L2 penalty; the common checkpoint-selection metric is **unregularized** validation cross-entropy. This avoids conflating penalty magnitude with predictive validation fit.
+
+## 11. Additional implementation-specific details
+
+Training-only augmentation applies a random horizontal reflection
+`x' = W - 1 - x` with probability 1/2 and a random rotation angle
+`theta ~ Uniform(-0.06 × 2π, +0.06 × 2π)` (approximately ±21.6 degrees),
+with bilinear sampling and Keras default reflected border fill. Rotation around
+the image center uses the 2×2 matrix
+
+$$R_\theta=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix}.$$
+
+The ResNet stem uses max pooling, for which
+$Y_{i,j,c}=\max_{(u,v)\in\Omega} X_{si+u-p,sj+v-p,c}$ over the kernel
+window. Padding/strides follow the Keras Applications model.
+
+Keras Adam's implementation uses the uncorrected moments and incorporates
+bias correction into the scalar learning rate:
+$\alpha_t=\eta\sqrt{1-\beta_2^t}/(1-\beta_1^t)$,
+$\theta_t=\theta_{t-1}-\alpha_t m_t/(\sqrt{v_t}+\epsilon)$.
+This epsilon placement differs slightly from the pedagogical bias-corrected
+form above. The validation-selection criterion is
+$\arg\min_e \mathcal L_{\rm CE}^{\rm val}(\theta_e)$ over committed epochs;
+the held-out test set is never used for selection.
+
+For class-wise ROC AUC, $\mathrm{TPR}(\tau)=TP(\tau)/(TP(\tau)+FN(\tau))$,
+$\mathrm{FPR}(\tau)=FP(\tau)/(FP(\tau)+TN(\tau))$ for threshold $\tau$
+on the class probability. $\mathrm{AUC}=\int_0^1\mathrm{TPR}(u)du$
+where $u=\mathrm{FPR}$, evaluated via trapezoidal interpolation; the report
+averages these four areas equally.

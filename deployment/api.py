@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 from .service import DualModelService, BusyError
-from .release import read_json
+from .release import read_json, validate_release
 from paddy import CLASSES
 
 LOG = logging.getLogger("paddy.api")
@@ -102,6 +102,14 @@ def create_app(service=None, static_dir=None):
                 LOG.warning("No release descriptor: predictions disabled.")
         yield
 
+    # The archived benchmark is measured research evidence, not an inference
+    # fallback. It remains visible during a cold start or missing release.
+    try:
+        archive = Path(__file__).resolve().parents[1]/"results/benchmark-v2/benchmark.json"
+        archived_benchmark = validate_release(read_json(archive))
+    except (OSError, ValueError, KeyError, TypeError):
+        archived_benchmark = None
+
     app = FastAPI(title="Paddy Vision API", version="1.0.0", lifespan=lifespan)
     app.add_middleware(BodyLimit)
 
@@ -115,6 +123,7 @@ def create_app(service=None, static_dir=None):
         engine = getattr(request.app.state, "service", None)
         return {"ready": engine is not None, "classes": list(CLASSES),
                 "release": engine.release if engine is not None else None,
+                "benchmark": engine.release if engine is not None else archived_benchmark,
                 "limitations": "Research prototype: four trained rice-leaf conditions only. Scores are not calibrated certainty or a confirmed diagnosis."}
 
     @app.post("/api/v1/predict")

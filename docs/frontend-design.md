@@ -21,3 +21,14 @@ Paddy Vision's interface uses a restrained laboratory-inspired visual language: 
 ## Validation
 
 Run `npm ci && npm test && npm run build` in `frontend/`. With optional Playwright/Chromium installed, run `python -m deployment_tests.browser_smoke` from the root. It uses synthetic HTTP fixtures only in the test harness; the production frontend uses the real API. Test desktop/mobile widths, modes, focus, fullscreen, upload, live result rendering, heatmap toggling, camera controls, error, and clear/reset.
+
+## Final trained-weight validation
+
+The independently audited final v2 weights were staged locally and served
+by FastAPI. Browser checks at 1440px and 390px used real held-out images and
+the actual API with no intercepted responses. Prediction labels and confidence
+vectors matched saved Colab evidence, Grad-CAM was rendered, scene controls
+worked and the page showed the actual 96.37% / 90.56% benchmark. See
+[the integration test](../deployment_tests/trained_release.py) and its
+[recorded result](../results/benchmark-v2/integration.json). Public Space
+testing remains a separate deployment gate.

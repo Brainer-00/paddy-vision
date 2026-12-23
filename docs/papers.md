@@ -4,7 +4,7 @@
 
 ## Paper A
 T. Mahmud, M. S. Akter, T. Akter, M. S. Hossain and K. Andersson, “Exploring Deep Learning and Explainable AI for Precise Rice Leaf Disease Detection and Classification,” IEEE Access, vol. 13, pp. 162821–162844, 2025. DOI: [10.1109/ACCESS.2025.3609671](https://doi.org/10.1109/ACCESS.2025.3609671).
-[Full text](https://www.diva-portal.org/smash/get/diva2:2002694/FULLTEXT01.pdf) · [Author notebooks](https://github.com/sharmin133/Rice-Leaf).
+[IEEE record](https://ieeexplore.ieee.org/document/11162500/) · [Full text](https://www.diva-portal.org/smash/get/diva2:2002694/FULLTEXT01.pdf) · [Author notebooks](https://github.com/sharmin133/Rice-Leaf).
 
 Motivation: distinguish visually similar disease symptoms while making predictions interpretable. The authors evaluate several CNN architectures, contrast enhancement, smoothing and edge extraction, plus Grad-CAM, Grad-CAM++ and LIME. This project selects the ResNet50 + Gaussian/Canny configuration (Table 5). Its rounded reported accuracy, precision, recall and F1 are each 0.99. The linked ResNet50 notebook uses ImageNet weights, no original classification top, Flatten, Dense(256, ReLU), and a five-way softmax. We retain that topology except for four output classes. The large flattened dense head is compute/memory intensive. Other paper configurations are not being fully reproduced. Paper limitations include limited disease samples and uncertain generalization to new growing conditions.
 
@@ -39,3 +39,19 @@ No paper accuracy is an outcome of this project. Different class sets, source im
 - Selvaraju et al., Grad-CAM, ICCV 2017, DOI 10.1109/ICCV.2017.74.
 - Canny, A Computational Approach to Edge Detection, IEEE TPAMI 1986, DOI 10.1109/TPAMI.1986.4767851.
 - Kingma and Ba, Adam: A Method for Stochastic Optimization, ICLR 2015, arXiv:1412.6980.
+
+
+## Selection verification and project results
+
+Both articles are research articles in IEEE Access, not conference proceedings
+or preprints. Paper A was published 12 September 2025 and has a Creative Commons
+license on IEEE Xplore. Paper B was published 9 February 2026; the available
+paper identifies CC BY 4.0. The IEEE record for B presents a browser verification
+challenge in some automated clients, so DOI, publication metadata and openly
+available full text were cross-checked. Both papers meet the 2024–2026,
+open-access journal constraint, with public reference implementations.
+
+The final primary benchmark has been measured and audited. See
+[final-results.md](final-results.md) for the actual results and reasons they differ
+from the papers. No edge-processing ablation or author checkpoint is used as
+primary evidence.

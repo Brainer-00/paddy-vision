@@ -31,6 +31,15 @@ def read_json(path):
 def write_json(path, value):
     Path(path).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
+def verify_receipt(bundle, receipt):
+    bundle = Path(bundle)
+    data = read_json(receipt)
+    if (data["file"] != bundle.name or data["bytes"] != bundle.stat().st_size
+            or data["sha256"] != file_sha(bundle)):
+        raise ValueError("Export receipt does not match archive bytes")
+    return data
+
+
 def validate_release(release):
     if release.get("schema") != SCHEMA or release.get("classes") != list(CLASSES):
         raise ValueError("Unsupported release schema or class order")
@@ -115,7 +124,7 @@ def stage_bundle(bundle, output):
             m = json.loads(z.read(f"evidence/{arch}/metrics.json"))
             state = json.loads(z.read(f"evidence/{arch}/training-state.json"))
             expected = hashes[f"models/{arch}/model.keras"]
-            if (m not in (comparison["a"], comparison["b"]) or m["architecture"] != arch
+            if (m != comparison["a" if arch == "resnet50" else "b"] or m["architecture"] != arch
                 or m["manifest_sha256"] != manifest_sha or m["checkpoint_sha256"] != expected
                 or m["predictions_sha256"] != hashes[f"evidence/{arch}/predictions.csv"]
                 or not state["complete"] or state["export_sha256"] != expected):
@@ -129,9 +138,93 @@ def stage_bundle(bundle, output):
         for arch in ARCHS:
             verify_model_dir(stage/"models"/arch, arch, release)
         write_json(stage/"release.json", release)
+        # A complete model card is generated from verified measurements, without
+        # assigning a license that has not been established by the project owner.
+        for arch in ARCHS:
+            model_card(stage/"models"/arch, arch, release)
         # Publish only generated model directories and descriptor, no sample images or private evidence.
         shutil.move(str(stage), str(output))
     return release
+
+def model_card(directory, arch, release):
+    spec = release["models"][arch]
+    m = spec["benchmark"]
+    if arch == "resnet50":
+        name = "ResNet50"
+        paper = "Mahmud et al. (2025), IEEE Access, https://doi.org/10.1109/ACCESS.2025.3609671"
+        implementation = "ImageNet ResNet50, Flatten, Dense(256, ReLU), four-class softmax."
+        transform = "RGB to BGR and subtract [103.939, 116.779, 123.68]."
+        code = "https://github.com/sharmin133/Rice-Leaf"
+    else:
+        name = "DBLA-MobileNetV2"
+        paper = "Taşcı (2026), IEEE Access, https://doi.org/10.1109/ACCESS.2026.3662799"
+        implementation = "ImageNet MobileNetV2 with shallow/deep SE (ratio 8), GAP, fusion, dense 512/256 and dropout."
+        transform = "Scale RGB pixel intensities by x / 127.5 - 1."
+        code = "https://github.com/mtasci42/DBLA-MobileNetV2"
+    card = f"""---
+library_name: keras
+pipeline_tag: image-classification
+tags:
+- agriculture
+- rice
+- transfer-learning
+- tensorflow
+datasets:
+- Project-AgML/paddy_disease_classification
+---
+# Paddy Vision — {name}
+
+Educational four-class rice leaf image classifier, fine-tuned independently
+from ImageNet on a four-class subset of Paddy Doctor. Architecture derived
+from {paper}. Reference implementation: {code}.
+Project code and methodology: https://github.com/Brainer-00/paddy-vision
+
+## Model & input
+{implementation}
+Fixed output order: {', '.join(CLASSES)}.
+EXIF-correct, convert to RGB, resize bilinearly to 224×224. {transform}
+The graph expects already normalized float32 input; the output is a softmax
+probability vector. Use the project's shared Predictor and API for uploads.
+
+## Data and measured performance
+Dataset: [pinned Project-AgML mirror](https://huggingface.co/datasets/Project-AgML/paddy_disease_classification/tree/e7cd4e729b637a24d3b66fbf3cf2ead4761d5c33).
+Petchiammal et al., Paddy Doctor, https://doi.org/10.1145/3570991.3570994
+(dataset record https://doi.org/10.21227/hz4v-af08). Shared grouped
+split: 3,856 train, 826 validation, 826 test; 45 exact duplicates removed
+and two ambiguous images quarantined. One seed (42), no test tuning.
+
+| Metric | Value |
+|---|---:|
+| Accuracy | {m['accuracy']:.4%} |
+| Macro F1 | {m['macro_f1']:.4%} |
+| Macro precision | {m['macro_precision']:.4%} |
+| Macro recall | {m['macro_recall']:.4%} |
+| Test images | {m['n_test']} |
+| Parameters | {m['parameters']:,} |
+| Inference file bytes | {m['model_file_bytes']:,} |
+| Median CPU forward pass | {m['median_cpu_ms']:.3f} ms |
+| P95 CPU forward pass | {m['p95_cpu_ms']:.3f} ms |
+
+These are independent benchmark results, not the original paper's claims or
+end-to-end API latency. CPU times are measured on the same Colab host.
+Training commit: `{release['source_revision']}`.
+Manifest SHA-256: `{release['manifest_sha256']}`.
+Model SHA-256: `{spec['files']['model.keras']}`.
+
+## Scope and limitations
+Research prototype only. Only the four listed labels can be returned, including
+for unrelated images. Confidence is not verified disease certainty.
+No independent field/site validation; possible undetected same-plant images,
+label noise and domain shift. Grad-CAM (when using the accompanying API) is
+class attribution, not disease segmentation. No original data images included.
+
+## Rights
+The dataset mirror does not declare a license; original competition terms
+must be checked by the owner before public weight publication. No new license
+is asserted here. See project docs/credits.md for source and asset attribution.
+"""
+    (Path(directory)/"README.md").write_text(card, encoding="utf-8")
+
 
 def pin_hub(source, destination, resnet_repo, resnet_rev, dbla_repo, dbla_rev):
     release = validate_release(read_json(source))
@@ -145,12 +238,18 @@ def pin_hub(source, destination, resnet_repo, resnet_rev, dbla_repo, dbla_rev):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
-    s = sub.add_parser("stage"); s.add_argument("bundle"); s.add_argument("output")
+    s = sub.add_parser("stage"); s.add_argument("bundle"); s.add_argument("output"); s.add_argument("--receipt", help="Defaults to the ZIP-adjacent .receipt.json")
     h = sub.add_parser("pin-hub"); h.add_argument("source"); h.add_argument("destination")
     for a in ("resnet", "dbla"):
         h.add_argument(f"--{a}-repo", required=True); h.add_argument(f"--{a}-rev", required=True)
     a = p.parse_args()
     if a.command == "stage":
+        receipt = verify_receipt(a.bundle, a.receipt or Path(a.bundle).with_suffix(".receipt.json"))
+        audit_path = Path(__file__).resolve().parents[1]/"results/benchmark-v2/audit.json"
+        audit = read_json(audit_path)
+        if (audit.get("status") != "passed" or audit.get("archive_sha256") != receipt["sha256"]
+            or any(audit.get("models", {}).get(arch, {}).get("replay_prediction_matches") != 826 for arch in ARCHS)):
+            raise ValueError("This archive is not the independently audited final benchmark")
         stage_bundle(a.bundle, a.output)
         print(f"Verified release staged at {a.output}; no public upload performed.")
     else:

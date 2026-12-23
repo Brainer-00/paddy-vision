@@ -1,6 +1,6 @@
 # Deployment and live integration
 
-The frozen training branch is deliberately separate from this deployment branch. Do not pull deployment changes inside an in-progress Colab run, because the v2 checkpoint resume verifies the exact source revision.
+The final experiment was trained at immutable commit **8e34a6e**. Its private ZIP and receipt have passed full audit, including independent inference replay. The current repository contains deployment and documentation updates; do not resume old training under this new Git revision.
 
 ## Architecture and API
 
@@ -41,18 +41,24 @@ python -m unittest discover -s deployment_tests -v
 uvicorn deployment.api:app --host 127.0.0.1 --port 7860
 ```
 
-Open http://127.0.0.1:7860/ and http://127.0.0.1:7860/docs. The release template intentionally does not contain trained models; the UI is usable for preview but Analyze stays disabled. To serve real local models, first stage a verified export and set `PADDY_RELEASE` to the generated release JSON (absolute path). Run `python -m deployment_tests.real_models` for the slower actual-architecture inference smoke test. It uses random weights, not trained research weights.
+Open http://127.0.0.1:7860/ and http://127.0.0.1:7860/docs. The release template intentionally does not contain trained models; the UI shows audited archived research metrics, but Analyze stays disabled until both weights are loaded. To serve real local models, first stage a verified export and set `PADDY_RELEASE` to the generated release JSON (absolute path). Run `python -m deployment_tests.real_models` for the slower actual-architecture inference smoke test. It uses random weights, not trained research weights.
 
-## Publishing procedure — only after auditing final Colab export
+## Publishing procedure — final audited export
 
-1. Preserve the complete ZIP privately; inspect all training and held-out evaluation results and the receipt hash. Verify model and dataset terms before sharing derived artifacts. No original dataset images, predictions or attribution example images are uploaded by the following staging process.
+1. Preserve the complete ZIP and adjacent receipt privately. The audit has passed
+   (see [audit.json](../results/benchmark-v2/audit.json)). Verify model and
+   dataset terms before sharing derived artifacts; see [credits.md](credits.md).
+   No original dataset images, predictions or attribution example images are
+   uploaded by the following staging process. The original archive is located
+   under Drive/PaddyVision/benchmark-v2-seed42/evaluations/20261223T205001Z/;
+   no new training is required.
 2. From this branch, run:
 
    ```sh
    python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local
    ```
 
-   This verifies the inventory, every archive checksum, pinned split digest, completed states, prediction/model hashes, metrics and metadata. It stages only two model directories and a release descriptor. It does not authenticate the original experiment against maliciously fabricated evidence; independently inspect the run and reproduce a sample prediction. The deployment expects the primary v2 RGB benchmark and 826 test examples, not the old training archive.
+   This verifies the receipt and exact archive hash against the independent full-replay audit, the inventory, every archive checksum, pinned split digest, completed states, prediction/model hashes, metrics and metadata. It stages only two model directories and a release descriptor. It does not authenticate the original experiment against maliciously fabricated evidence; independently inspect the run and reproduce a sample prediction. The deployment expects the primary v2 RGB benchmark and 826 test examples, not the old training archive.
 3. Review each staged model card, paper and code attribution, dataset licensing and planned public release. Create **two model repositories** (for example `YOUR_ACCOUNT/paddy-vision-resnet50` and `YOUR_ACCOUNT/paddy-vision-dbla`). Authenticate with `hf auth login` in your own terminal (never paste tokens in chat, source or Git). Upload each staged folder to its matching model repository:
 
    ```sh
@@ -77,6 +83,25 @@ Open http://127.0.0.1:7860/ and http://127.0.0.1:7860/docs. The release template
    If models are public, the Space needs no token. If private, put a narrowly-scoped read token in Space Settings as the secret `HF_TOKEN`; never embed it in frontend code or the Docker image. The Space README provides Docker SDK and port metadata. Build and startup may take time. Verify the public Space and actual app URLs.
 6. Verify the live `/api/v1/health` endpoint, compare both model predictions on at least one held-out example with the frozen predictions, try unsupported upload and repeat with explanations disabled. In the browser, check input preview, simultaneous predictions, confidence bars, Grad-CAM overlays, orbit rotation, zoom, hover, loading/error states, benchmark values and mobile layout. Check that refresh after a sleeping Space recovers readiness.
 7. Add the actual two model links and live Space URL to the project README and report, then record the demo.
+
+## Repeat the post-training audit (optional)
+
+From a CPU environment install `deployment/requirements-audit.txt`. Restore
+the original dataset with the pinned importer, then run:
+
+```sh
+python -m deployment.audit /path/to/paddy-vision-inference-and-evidence.zip /path/to/paddy-vision-inference-and-evidence.receipt.json --data-root data/raw --output runs/recheck.json --replay
+```
+
+This rehashes all 5,508 original images, recomputes metrics and paired
+statistics, and runs both exported models on all 826 test images. No GPU
+or retraining is necessary. The recorded run matched all 1,652 class
+predictions. To verify a staged local release with the actual browser/API,
+install httpx/Playwright and Chromium, build frontend, and run:
+
+```sh
+python -m deployment_tests.trained_release /path/to/paddy-vision-inference-and-evidence.zip release-local/release.json --data-root data/raw --browser
+```
 
 ## Technical references
 - [Hugging Face Docker Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-docker)

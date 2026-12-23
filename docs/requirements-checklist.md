@@ -1,25 +1,33 @@
 # Assignment completeness checklist
 
-Based on the instructor's Student Project Assignment: Research Paper Comparison with a Deployed AI Model and a 3D Web Frontend. See docs/papers.md, docs/protocol.md and docs/mathematics.md for the reviewed methodology. Instructor approval of both IEEE Access open-access 2025/2026 papers was confirmed by the project owner.
+Source: instructor's *Research Paper Comparison with a Deployed AI Model and
+a 3D Web Frontend* (3-page assignment). Both papers were approved by the
+instructor, as confirmed by the student; the extra IEEE journal, open-access
+and 2024–2026 filters also hold.
 
-| Requirement | Evidence / status |
-|---|---|
-| Task 1: Same real problem, different approaches, credible papers, available code, approval | Papers and sources documented; instructor approved |
-| Task 2: Structured comparison of motivation, architecture, datasets, evaluation, reported results, cost, strengths/limitations | docs/papers.md; final comparison with measured numbers awaits verified experiment |
-| Task 3: Working models, fair preprocessing and shared test data; metrics, inference latency, model size | Training pipeline present; preliminary run completed; official v2 results need export and audit |
-| Task 4: Hub model(s), public Space accepting input, real dual-model API, no secrets | Backend and deployment staging implemented; no public deployment or verified trained weights yet |
-| Task 5: Meaningful interactive Three.js scene, user input, live results, loading/errors, research metrics, interaction | Frontend implementation present; production end-to-end validation awaits deployment |
-| Task 6: 6–10 page report, 2–3 minute MP4/link, 10-minute presentation | Report and demo plan drafted; final PDF, slides and recording pending |
+| Task and points | Evidence | Status |
+|---|---|---|
+| 1–2. Approved papers on same problem; methods, motivation, original datasets/metrics, costs, strengths & limitations (20) | [Paper comparison](papers.md), [model math](mathematics.md), [critical comparison](final-results.md) | Complete |
+| 3. Both paper-derived models, same data/preprocessing/metrics, accuracy, timing, size, compare to paper claims (20) | [Protocol](protocol.md), [training](../paddy/train.py), [results](../results/benchmark-v2/README.md), [audit](../deployment/audit.py) | Complete; frozen benchmark audited |
+| 4. Hub model(s), public Space, API returning both outputs, no secrets (20) | [API](../deployment/api.py), [release validation](../deployment/release.py), [deployment guide](deployment.md) | Local real-model validation; publication and live URL pending |
+| 5. Interactive Three.js scene, live API input/output, loading/errors, metrics, rotate/zoom/hover (20) | [Frontend](../frontend/), [design](frontend-design.md), [tests](../deployment_tests/) | Implemented and locally tested; public Space validation pending |
+| 6a. Documentation/code quality and 6–10 page PDF report (10) | README, [report draft](report.md), [credits](credits.md) | Technical content ready; final PDF awaits public links |
+| 6b. 2–3 minute demo video and 10-minute slides (10) | [Presentation/demo plan](report-outline.md) | Pending live demo, final slides and recording |
 
-## Submission gates
+The optional creative 3D bonus (up to five points) is subject to instructor
+judgment. No grade or perfect generalization is promised.
 
-- [ ] Verify full audited Colab export, compare with original papers and finalize actual results.
-- [ ] Finalize paper citations, library/version credit, math and actual implementation deviations.
-- [ ] Upload both reviewed model cards and weights to the Hub.
-- [ ] Validate Space health and real API output; verify live frontend on desktop/mobile.
-- [ ] Record actual public URLs in README. Check no tokens, passwords or private artifacts are committed.
-- [ ] Build final report PDF, slides and 2–3 minute recording.
-- [ ] Every team member can explain both models, formulas, data and outputs.
-- [ ] Submit report, code, public links and demo.
+## Final submission gates
 
-Grading rubric: paper selection/comparison 20; fair implementation/evaluation 20; deployment/API 20; Three.js/API integration 20; report/documentation/code quality 10; presentation/demo 10. The optional creative 3D bonus is not guaranteed.
+- [x] Both approved IEEE papers and public reference implementations cited.
+- [x] Proper mathematical formulation and project deviations documented.
+- [x] Both trained on the same split; final metrics, costs and uncertainty recorded.
+- [x] Private archive checksum and actual exported models independently audited.
+- [x] User-facing UI and same-origin dual-model API implemented.
+- [ ] Resolve dataset/public model release terms; authenticate Hugging Face account.
+- [ ] Publish model artifacts to Hub and pin both revisions.
+- [ ] Publish public Docker Space, check health, real inference, desktop/mobile and API errors.
+- [ ] Record verified live URLs in README and final report.
+- [ ] Render 6–10 page PDF, prepare final 10-minute slides, record 2–3 minute MP4.
+- [ ] Every team member understands math, architecture, data, evidence and limitations.
+- [ ] Submit code, public links, report, slides and recorded demo.

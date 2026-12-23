@@ -1,6 +1,6 @@
 # Final report plan (6–10 pages)
 
-This is a writing plan, not a completed experimental report. The original assignment requires a 6–10 page PDF, 2–3 minute demo video and 10-minute presentation. Never replace missing measured results with author-reported numbers or synthetic test metrics.
+The complete technical report source is [report.md](report.md). This is the final formatting and presentation plan; insert the verified public URLs before creating the submission PDF. The original assignment requires a 6–10 page PDF, 2–3 minute demo video and 10-minute presentation. Never replace missing measured results with author-reported numbers or synthetic test metrics.
 
 | Section | Target pages | Content and evidence |
 |---|---:|---|
@@ -34,3 +34,22 @@ This is a writing plan, not a completed experimental report. The original assign
 ## Demo recording (2–3 minutes)
 
 Show the live Space URL, upload a rice-leaf test example, wait for real results, rotate/zoom the 3D scene, show model probabilities and Grad-CAM, compare held-out metrics, and briefly explain the limitations. Record only after the deployed models and endpoint are tested.
+
+
+## Slide-ready result narrative
+
+1. Research question: accuracy vs computational cost, one rice-leaf classification task.
+2. Approved IEEE journal papers (2025, 2026), distinct architectures and paper results.
+3. ResNet residual bottleneck + Flatten/Dense, DBLA depthwise/inverted residual + two SE branches.
+4. 5,508 grouped images, 3,856/826/826, one shared RGB protocol, ImageNet normalization.
+5. Validation-based selection and the complete independent replay (1,652/1,652 labels match).
+6. Accuracy / macro F1: 96.37% / 96.05% vs 90.56% / 89.48%; paired gap +5.81 pp.
+7. Storage / median CPU latency: 197.76 MB / 71.87 ms vs 14.52 MB / 17.87 ms.
+8. Confusion matrices: brown spot weakest for both; show Grad-CAM with attribution caveat.
+9. Live deployment/API demonstration; correct and disagreement examples, error handling.
+10. Conclusion and limitations: single seed/dataset, no independent field validation; cite both papers.
+
+For recording: use a 150-second plan (20 s motivation, 30 s UI/upload, 45 s live
+predictions/3D, 30 s held-out metrics, 25 s limitations/conclusion). Do not show
+personal access tokens, Drive files or private raw images in the recording
+unless the selected example is cleared for that use.

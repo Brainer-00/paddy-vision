@@ -1,1 +1,1 @@
-{"status":"pending_verified_models","note":"Replace with the verified, Hub-pinned release descriptor after model audit."}
+{"status":"pending_verified_models","note":"Final v2 benchmark audited; stage private archive and pin immutable Hub model revisions to enable live predictions."}

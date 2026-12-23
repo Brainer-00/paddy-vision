@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY --chown=user:user paddy ./paddy
 COPY --chown=user:user deployment ./deployment
 COPY --chown=user:user results/portable-split.json ./results/portable-split.json
+COPY --chown=user:user results/benchmark-v2/benchmark.json ./results/benchmark-v2/benchmark.json
 COPY --from=frontend --chown=user:user /build/dist ./frontend/dist
 # Space deployment staging supplies release.json. The development template is intentionally empty.
 COPY --chown=user:user release.json ./

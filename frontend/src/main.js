@@ -64,7 +64,7 @@ const benchmarkMetrics=[
   ['Median CPU forward latency','median_cpu_ms',m=>human(m.median_cpu_ms)+' ms','low'],
   ['P95 CPU forward latency','p95_cpu_ms',m=>human(m.p95_cpu_ms)+' ms','low']
 ];
-function renderBenchmark(data){
+function renderBenchmark(data,archived=false){
   const body=$('benchmark-rows');body.replaceChildren();
   for(const [name,key,formatter,direction] of benchmarkMetrics){
     const tr=document.createElement('tr'),heading=document.createElement('th');heading.scope='row';heading.textContent=name;tr.append(heading);
@@ -81,7 +81,7 @@ function renderBenchmark(data){
       ['Median CPU speed ratio',human(Math.max(a.median_cpu_ms,b.median_cpu_ms)/Math.min(a.median_cpu_ms,b.median_cpu_ms))+'×',better('median_cpu_ms',false,'faster')]];
     delta.forEach(([label,value,note])=>{const item=document.createElement('div');item.className='metric-highlight';const top=document.createElement('span');top.textContent=label;const strong=document.createElement('strong');strong.textContent=value;const sub=document.createElement('small');sub.textContent=note;item.append(top,strong,sub);highlights.append(item);});
     pill('benchmark-tag',data.models.resnet50.benchmark.n_test+' held-out images','agree','shield-check');
-    $('benchmark-note').textContent='Frozen held-out benchmark · '+data.source_revision.slice(0,7)+' · CPU forward-pass timing (batch 1; excludes decoding and preprocessing). Not live request latency.';
+    $('benchmark-note').textContent=(archived?'Archived audited benchmark · models offline · ':'Frozen held-out benchmark · ')+data.source_revision.slice(0,7)+' · CPU forward-pass timing (batch 1; excludes decoding and preprocessing). Not live request latency.';
   }else{
     pill('benchmark-tag','Verified release pending','','shield-check');
     $('benchmark-note').textContent='Final benchmark results will appear once the trained models and their held-out evaluation are verified.';
@@ -93,7 +93,7 @@ async function refresh(){
     const data=await jsonRequest('/api/v1/models',{signal:AbortSignal.timeout(15000)});if(id!==checkId)return;
     ready=data.ready===true;release=ready?data.release:null;
     status.className='status '+(ready?'ready':'error');status.querySelector('span:nth-child(2)').textContent=ready?'Models ready':'Models awaiting release';
-    renderBenchmark(release);
+    renderBenchmark(release||data.benchmark,!ready);
     if(!busy){
       if(!ready)message('Verified trained models have not been deployed yet.');
       else if(!selected)message('Upload an image to compare both classifiers.');

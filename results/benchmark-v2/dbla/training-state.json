@@ -1,0 +1,299 @@
+{
+  "history": [
+    {
+      "phase": "head",
+      "epoch": 0,
+      "seconds": 68.88805593899997,
+      "accuracy": 0.47873443365097046,
+      "cross_entropy": 1.214152216911316,
+      "loss": 2.6869170665740967,
+      "val_accuracy": 0.638014554977417,
+      "val_cross_entropy": 0.9612849950790405,
+      "val_loss": 2.29280948638916
+    },
+    {
+      "phase": "head",
+      "epoch": 1,
+      "seconds": 58.696243845000026,
+      "accuracy": 0.6332987546920776,
+      "cross_entropy": 0.9533790349960327,
+      "loss": 2.1928160190582275,
+      "val_accuracy": 0.7409201264381409,
+      "val_cross_entropy": 0.7546753883361816,
+      "val_loss": 1.9163535833358765
+    },
+    {
+      "phase": "head",
+      "epoch": 2,
+      "seconds": 58.42292303400018,
+      "accuracy": 0.6957987546920776,
+      "cross_entropy": 0.8025821447372437,
+      "loss": 1.9079724550247192,
+      "val_accuracy": 0.7651331424713135,
+      "val_cross_entropy": 0.659002423286438,
+      "val_loss": 1.7147642374038696
+    },
+    {
+      "phase": "head",
+      "epoch": 3,
+      "seconds": 58.212667724000084,
+      "accuracy": 0.7256224155426025,
+      "cross_entropy": 0.7135816216468811,
+      "loss": 1.7305325269699097,
+      "val_accuracy": 0.7639225125312805,
+      "val_cross_entropy": 0.6149061918258667,
+      "val_loss": 1.596440076828003
+    },
+    {
+      "phase": "head",
+      "epoch": 4,
+      "seconds": 58.148900970999875,
+      "accuracy": 0.7671161890029907,
+      "cross_entropy": 0.6275539994239807,
+      "loss": 1.5794216394424438,
+      "val_accuracy": 0.8099273443222046,
+      "val_cross_entropy": 0.5217493772506714,
+      "val_loss": 1.4460170269012451
+    },
+    {
+      "phase": "head",
+      "epoch": 5,
+      "seconds": 58.58545514699995,
+      "accuracy": 0.7824169993400574,
+      "cross_entropy": 0.5807743072509766,
+      "loss": 1.481080412864685,
+      "val_accuracy": 0.8389830589294434,
+      "val_cross_entropy": 0.4481836259365082,
+      "val_loss": 1.325626254081726
+    },
+    {
+      "phase": "head",
+      "epoch": 6,
+      "seconds": 58.83034647699992,
+      "accuracy": 0.8125,
+      "cross_entropy": 0.5217480063438416,
+      "loss": 1.378940463066101,
+      "val_accuracy": 0.852300226688385,
+      "val_cross_entropy": 0.4280775189399719,
+      "val_loss": 1.2660071849822998
+    },
+    {
+      "phase": "head",
+      "epoch": 7,
+      "seconds": 58.667371385000024,
+      "accuracy": 0.8254668116569519,
+      "cross_entropy": 0.48577606678009033,
+      "loss": 1.306048035621643,
+      "val_accuracy": 0.8462469577789307,
+      "val_cross_entropy": 0.4046885669231415,
+      "val_loss": 1.2081258296966553
+    },
+    {
+      "phase": "head",
+      "epoch": 8,
+      "seconds": 58.45739360599987,
+      "accuracy": 0.83143150806427,
+      "cross_entropy": 0.45903104543685913,
+      "loss": 1.2471644878387451,
+      "val_accuracy": 0.8765133023262024,
+      "val_cross_entropy": 0.3722321689128876,
+      "val_loss": 1.14525306224823
+    },
+    {
+      "phase": "head",
+      "epoch": 9,
+      "seconds": 58.24926078899989,
+      "accuracy": 0.853215754032135,
+      "cross_entropy": 0.4131641685962677,
+      "loss": 1.1722521781921387,
+      "val_accuracy": 0.8656174540519714,
+      "val_cross_entropy": 0.37928447127342224,
+      "val_loss": 1.1249271631240845
+    },
+    {
+      "phase": "finetune",
+      "epoch": 0,
+      "seconds": 67.75101017199995,
+      "accuracy": 0.8477697372436523,
+      "cross_entropy": 0.42592108249664307,
+      "loss": 1.1953188180923462,
+      "val_accuracy": 0.8753026723861694,
+      "val_cross_entropy": 0.36860594153404236,
+      "val_loss": 1.135236144065857
+    },
+    {
+      "phase": "finetune",
+      "epoch": 1,
+      "seconds": 60.67178917299998,
+      "accuracy": 0.8734439611434937,
+      "cross_entropy": 0.3660109043121338,
+      "loss": 1.130296230316162,
+      "val_accuracy": 0.8692494034767151,
+      "val_cross_entropy": 0.35781633853912354,
+      "val_loss": 1.119838833808899
+    },
+    {
+      "phase": "finetune",
+      "epoch": 2,
+      "seconds": 60.21626924299994,
+      "accuracy": 0.8825207352638245,
+      "cross_entropy": 0.3256677985191345,
+      "loss": 1.0856382846832275,
+      "val_accuracy": 0.8995157480239868,
+      "val_cross_entropy": 0.28786394000053406,
+      "val_loss": 1.045816421508789
+    },
+    {
+      "phase": "finetune",
+      "epoch": 3,
+      "seconds": 60.30573472099991,
+      "accuracy": 0.8871887922286987,
+      "cross_entropy": 0.3227632939815521,
+      "loss": 1.0788146257400513,
+      "val_accuracy": 0.9116222858428955,
+      "val_cross_entropy": 0.2818857729434967,
+      "val_loss": 1.0360585451126099
+    },
+    {
+      "phase": "finetune",
+      "epoch": 4,
+      "seconds": 60.359661961000256,
+      "accuracy": 0.8980808854103088,
+      "cross_entropy": 0.2874256372451782,
+      "loss": 1.0398441553115845,
+      "val_accuracy": 0.8995157480239868,
+      "val_cross_entropy": 0.2927614152431488,
+      "val_loss": 1.0434529781341553
+    },
+    {
+      "phase": "finetune",
+      "epoch": 5,
+      "seconds": 60.44543342199995,
+      "accuracy": 0.9053423404693604,
+      "cross_entropy": 0.2697910964488983,
+      "loss": 1.018827199935913,
+      "val_accuracy": 0.9188861846923828,
+      "val_cross_entropy": 0.2549343407154083,
+      "val_loss": 1.0023232698440552
+    },
+    {
+      "phase": "finetune",
+      "epoch": 6,
+      "seconds": 60.71164663599984,
+      "accuracy": 0.9144191145896912,
+      "cross_entropy": 0.24388590455055237,
+      "loss": 0.9896923899650574,
+      "val_accuracy": 0.9176755547523499,
+      "val_cross_entropy": 0.2593303322792053,
+      "val_loss": 1.003550410270691
+    },
+    {
+      "phase": "finetune",
+      "epoch": 7,
+      "seconds": 60.358744294999724,
+      "accuracy": 0.9162344336509705,
+      "cross_entropy": 0.24488647282123566,
+      "loss": 0.9875693321228027,
+      "val_accuracy": 0.9273607730865479,
+      "val_cross_entropy": 0.20805120468139648,
+      "val_loss": 0.9492014050483704
+    },
+    {
+      "phase": "finetune",
+      "epoch": 8,
+      "seconds": 60.20969146900006,
+      "accuracy": 0.9170124530792236,
+      "cross_entropy": 0.23540501296520233,
+      "loss": 0.9750642776489258,
+      "val_accuracy": 0.9164648652076721,
+      "val_cross_entropy": 0.2317931205034256,
+      "val_loss": 0.9699749946594238
+    },
+    {
+      "phase": "finetune",
+      "epoch": 9,
+      "seconds": 60.42449908400022,
+      "accuracy": 0.9247925281524658,
+      "cross_entropy": 0.20211635529994965,
+      "loss": 0.9388435482978821,
+      "val_accuracy": 0.9273607730865479,
+      "val_cross_entropy": 0.223044291138649,
+      "val_loss": 0.9583133459091187
+    },
+    {
+      "phase": "finetune",
+      "epoch": 10,
+      "seconds": 60.66751235499987,
+      "accuracy": 0.9367219805717468,
+      "cross_entropy": 0.18684877455234528,
+      "loss": 0.9206903576850891,
+      "val_accuracy": 0.9152542352676392,
+      "val_cross_entropy": 0.23337261378765106,
+      "val_loss": 0.9657864570617676
+    },
+    {
+      "phase": "finetune",
+      "epoch": 11,
+      "seconds": 60.67618040599973,
+      "accuracy": 0.9369813203811646,
+      "cross_entropy": 0.1803654134273529,
+      "loss": 0.9113571643829346,
+      "val_accuracy": 0.9346246719360352,
+      "val_cross_entropy": 0.19266052544116974,
+      "val_loss": 0.9222229719161987
+    },
+    {
+      "phase": "finetune",
+      "epoch": 12,
+      "seconds": 60.63139871400017,
+      "accuracy": 0.9354252815246582,
+      "cross_entropy": 0.1830706000328064,
+      "loss": 0.9112333059310913,
+      "val_accuracy": 0.9430992603302002,
+      "val_cross_entropy": 0.17868933081626892,
+      "val_loss": 0.9054439067840576
+    },
+    {
+      "phase": "finetune",
+      "epoch": 13,
+      "seconds": 60.69569075700019,
+      "accuracy": 0.9380186796188354,
+      "cross_entropy": 0.18268625438213348,
+      "loss": 0.9080649018287659,
+      "val_accuracy": 0.9370459914207458,
+      "val_cross_entropy": 0.19103778898715973,
+      "val_loss": 0.9150301814079285
+    },
+    {
+      "phase": "finetune",
+      "epoch": 14,
+      "seconds": 60.316004600999804,
+      "accuracy": 0.9447613954544067,
+      "cross_entropy": 0.16067716479301453,
+      "loss": 0.8832998871803284,
+      "val_accuracy": 0.9285714030265808,
+      "val_cross_entropy": 0.20392484962940216,
+      "val_loss": 0.9251728653907776
+    }
+  ],
+  "finished_phases": [
+    "head",
+    "finetune"
+  ],
+  "best": {
+    "file": "checkpoint-finetune-013.keras",
+    "sha256": "9887a43c9a827c172760d59d5ca20ff99ff66e34044825e3a7de4c0950e89a16",
+    "phase": "finetune",
+    "epoch": 13,
+    "val_cross_entropy": 0.17868933081626892
+  },
+  "latest": {
+    "file": "checkpoint-finetune-015.keras",
+    "sha256": "d735dd4ed273b9250f00b473bb1a2f8c4d46d9cffeb78c30ccebd370b08c77b2",
+    "phase": "finetune",
+    "epoch": 15,
+    "val_cross_entropy": 0.20392484962940216
+  },
+  "complete": true,
+  "export_sha256": "5ecb2abfc47e8654eda48dfe0d44d339e907ce7f21519de3893f8034f13b3660"
+}

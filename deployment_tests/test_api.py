@@ -9,7 +9,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from PIL import Image
 from deployment.api import create_app, MAX_BODY
-from deployment.release import ARCHS, stage_bundle, file_sha, read_json, verify_model_dir, validate_release
+from deployment.release import ARCHS, stage_bundle, file_sha, read_json, verify_model_dir, validate_release, verify_receipt
 from deployment.service import DualModelService, BusyError
 from paddy import CLASSES
 
@@ -61,7 +61,10 @@ class ApiTests(unittest.TestCase):
     def test_unavailable(self):
         with patch.dict("os.environ",{"PADDY_RELEASE":"/nonexistent/release.json"}),TestClient(create_app()) as c:
             self.assertEqual(c.get("/api/v1/health").status_code,503)
-            self.assertFalse(c.get("/api/v1/models").json()["ready"])
+            status=c.get("/api/v1/models").json()
+            self.assertFalse(status["ready"])
+            self.assertIsNone(status["release"])
+            self.assertEqual(status["benchmark"]["models"]["resnet50"]["benchmark"]["n_test"],826)
             self.assertEqual(c.post("/api/v1/predict",files={"image":("test.jpg",jpeg(),"image/jpeg")}).status_code,503)
     def test_failure_does_not_leak_internal_exception(self):
         with patch.object(self.service,"predict",side_effect=ValueError("private internal path")):
@@ -70,6 +73,31 @@ class ApiTests(unittest.TestCase):
             self.assertNotIn("private internal",r.text)
 
 class ReleaseTests(unittest.TestCase):
+    def test_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"fixture.zip"; path.write_bytes(b"test")
+            receipt=path.with_suffix(".receipt.json")
+            receipt.write_text(json.dumps({"file":path.name,"bytes":4,"sha256":file_sha(path)}))
+            verify_receipt(path,receipt)
+            path.write_bytes(b"changed")
+            with self.assertRaises(ValueError):verify_receipt(path,receipt)
+    def test_space_staging_is_minimal(self):
+        from deployment.prepare_space import prepare_space
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);reference=read_json("results/benchmark-v2/benchmark.json")
+            for arch in ARCHS:
+                reference["models"][arch]["hub"]={"repo_id":"owner/"+arch,"revision":"a"*40}
+            descriptor=root/"pinned.json";descriptor.write_text(json.dumps(reference))
+            path=prepare_space(descriptor,root/"space")
+            self.assertTrue((path/"frontend/index.html").is_file())
+            self.assertTrue((path/"deployment/api.py").is_file())
+            self.assertFalse((path/"paddy/train.py").exists())
+            self.assertFalse((path/"frontend/node_modules").exists())
+            self.assertFalse((path/"deployment/audit.py").exists())
+            reference["models"]["dbla"]["benchmark"]["accuracy"]=0.1
+            descriptor.write_text(json.dumps(reference))
+            with self.assertRaises(ValueError):prepare_space(descriptor,root/"bad_space")
+
     def test_invalid_release(self):
         r=fake_release();r["models"]["dbla"]["hub"]={"repo_id":"owner/repo","revision":"main"}
         with self.assertRaises(ValueError):validate_release(r)

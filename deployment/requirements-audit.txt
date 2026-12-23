@@ -1,0 +1,5 @@
+# CPU replay / metric verification stack. Not needed by the deployed inference API.
+-r requirements.txt
+scikit-learn==1.8.0
+scipy==1.17.0
+pyarrow==25.0.1
