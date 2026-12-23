@@ -1,0 +1,10 @@
+# Direct versions tested together on Python 3.12 CPU.
+tensorflow-cpu==2.21.0
+keras==3.16.0
+numpy==2.3.5
+opencv-python-headless==4.11.0.86
+Pillow==13.0.0
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+huggingface-hub==1.33.0

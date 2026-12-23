@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "classes": [
+    "brown_spot",
+    "healthy",
+    "leaf_blast",
+    "tungro"
+  ],
+  "manifest_sha256": "4e99b4d22157e887611f75075823fcfdd07312dfec33ea277beaef61355e7d97",
+  "source_revision": "8e34a6ea756197d773797dd819b48ff260478742",
+  "image_size": 224,
+  "preprocessing": "rgb",
+  "models": {
+    "resnet50": {
+      "files": {
+        "model.keras": "e4b5f063b626b2642011beb6820d022bed29d5ef83b2febbc6dd92f1b9d283fb",
+        "metadata.json": "173b53cb2bec54856825afddc3a4384f6d199b947eae60be1dd1492717b6a5d9",
+        "classes.json": "083a106afdad87dadd486e7d9ddea1446e370382eb76e323741c1f9c77ac05ce"
+      },
+      "benchmark": {
+        "accuracy": 0.9636803874092009,
+        "macro_f1": 0.9604954963085552,
+        "macro_precision": 0.9642979124365517,
+        "macro_recall": 0.9574399173635815,
+        "parameters": 49279108,
+        "model_file_bytes": 197762755,
+        "estimated_conv_dense_flops": 7763232768,
+        "n_test": 826,
+        "median_cpu_ms": 71.87333749999999,
+        "p95_cpu_ms": 80.6180961,
+        "benchmark_device": "CPU:0",
+        "benchmark_scope": "traced forward pass; excludes decoding and preprocessing"
+      }
+    },
+    "dbla": {
+      "files": {
+        "model.keras": "5ecb2abfc47e8654eda48dfe0d44d339e907ce7f21519de3893f8034f13b3660",
+        "metadata.json": "7f6c27f17f4d0dbc5992f02ed474366ebcc12290e5f13d9b1db1f057abb11846",
+        "classes.json": "083a106afdad87dadd486e7d9ddea1446e370382eb76e323741c1f9c77ac05ce"
+      },
+      "benchmark": {
+        "accuracy": 0.9055690072639225,
+        "macro_f1": 0.8947551020693497,
+        "macro_precision": 0.8996786548787079,
+        "macro_recall": 0.8916422637796683,
+        "parameters": 3473928,
+        "model_file_bytes": 14516611,
+        "estimated_conv_dense_flops": 601415936,
+        "n_test": 826,
+        "median_cpu_ms": 17.8657,
+        "p95_cpu_ms": 22.9290523,
+        "benchmark_device": "CPU:0",
+        "benchmark_scope": "traced forward pass; excludes decoding and preprocessing"
+      }
+    }
+  }
+}

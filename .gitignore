@@ -10,3 +10,9 @@ runs/
 *.h5
 *.tflite
 .DS_Store
+
+# Deployment working files / generated frontend
+frontend/node_modules/
+frontend/dist/
+release-local/
+*.zip

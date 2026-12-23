@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="theme-color" content="#f5f5ef"/>
+  <meta name="description" content="Interactive comparison of two research-based rice leaf disease classifiers."/>
+  <link rel="icon" type="image/svg+xml" href="/paddy-mark.svg"/>
+  <title>Paddy Vision — Comparative rice leaf research</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#experiment" aria-label="Paddy Vision home"><img src="/paddy-mark.svg" alt="" width="40" height="40"/><span>Paddy<span class="brand-light">Vision</span><small>RESEARCH LAB</small></span></a>
+    <nav aria-label="Page navigation"><a class="nav-current" href="#experiment"><i data-lucide="scan-line"></i> Experiment</a><a href="#benchmark"><i data-lucide="chart-no-axes-combined"></i> Benchmark</a><a href="#research"><i data-lucide="book-open"></i> Research</a></nav>
+    <div class="header-actions"><button id="status" class="status" type="button" aria-label="Check model availability" title="Check model availability"><span class="status-dot"></span><span>Checking models</span><i data-lucide="refresh-cw"></i></button><a class="icon-link github-link" href="https://github.com/Brainer-00/paddy-vision" target="_blank" rel="noopener" aria-label="GitHub repository" title="GitHub repository"><span data-brand="github"></span></a></div>
+  </header>
+  <main class="shell">
+    <section class="intro" id="experiment">
+      <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-rule"></span> COMPARATIVE MODEL STUDY</p>
+      <h1>Rice leaf <em>classification.</em></h1>
+      <p class="lede">One specimen, two neural networks. Explore the trade-off between precision and computational efficiency in an interactive research lab.</p></div>
+      <div class="intro-meta"><div><span class="intro-number">02</span><span>Architectures</span></div><div><span class="intro-number">04</span><span>Leaf conditions</span></div><a href="#research" class="study-link"><span data-brand="ieee"></span><span>Research papers<br/><strong>IEEE Access 2025–26</strong></span><i data-lucide="arrow-up-right"></i></a></div>
+    </section>
+    <div class="workspace">
+      <aside class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><div class="heading-icon"><i data-lucide="image-plus"></i></div><div><h2 id="input-title">Leaf specimen</h2><p>Upload the image to evaluate</p></div></div>
+        <label id="drop-zone" class="drop" for="file">
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp"/>
+          <div id="upload-empty"><div class="upload-icon"><i data-lucide="upload-cloud"></i></div><strong>Drop a rice leaf image</strong><span>or <b>browse files</b></span><small>JPG, PNG, WebP · up to 10 MiB</small></div>
+          <img id="preview" alt="Selected rice leaf" hidden/>
+          <div class="preview-label" id="preview-label" hidden><i data-lucide="check-circle-2"></i> Image ready</div>
+        </label>
+        <div class="file-line"><span id="filename"><i data-lucide="file-image"></i> No image selected</span><button type="button" id="clear" class="textbtn" hidden><i data-lucide="x"></i> Remove</button></div>
+        <label class="switch-line"><span class="switch-copy"><span class="option-icon"><i data-lucide="scan-line"></i></span><span><strong>Grad-CAM</strong><small>Visualize class attribution</small></span></span><input type="checkbox" id="explain" checked/><span class="switch" aria-hidden="true"></span></label>
+        <button type="button" class="primary" id="analyze" disabled><span class="button-label">Analyze specimen</span><i data-lucide="arrow-right"></i></button>
+        <p class="message" id="message" role="status" aria-live="polite">Upload an image to begin.</p>
+        <div class="condition-section"><h3>Supported leaf conditions</h3><ul class="conditions"><li><i class="swatch brown"></i>Brown spot</li><li><i class="swatch healthy"></i>Healthy</li><li><i class="swatch blast"></i>Leaf blast</li><li><i class="swatch tungro"></i>Tungro</li></ul></div>
+        <div class="notice"><i data-lucide="info"></i><p>Research prototype. Only these four conditions are recognized; confidence is not diagnostic certainty.</p></div>
+      </aside>
+      <section class="scene-panel" id="scene-panel" aria-label="Interactive 3D model comparison">
+        <div class="scene-toolbar"><div class="viewer-title"><span class="viewer-mark"><i data-lucide="boxes"></i></span><div><h2>Specimen laboratory</h2><p>Interactive model comparison</p></div></div><div class="scene-toolbar-right"><div class="view-mode" role="group" aria-label="Visualization mode"><button class="mode-btn active" aria-pressed="true" data-mode="specimen" title="Compare specimens"><i data-lucide="image"></i><span>Specimens</span></button><button class="mode-btn" aria-pressed="false" data-mode="architecture" title="Inspect model structures"><i data-lucide="layers-3"></i><span>Architecture</span></button></div><button id="expand" class="icon-button" aria-label="Expand scene" title="Expand scene"><i data-lucide="maximize"></i></button></div></div>
+        <div class="scene-body" id="scene-body">
+          <div class="scene-floating"><div class="view-select" role="group" aria-label="Focus model"><button class="focus-btn active" data-focus="both" aria-pressed="true" title="Both models"><i data-lucide="columns-2"></i> Both</button><button class="focus-btn" data-focus="resnet50" aria-pressed="false" title="Focus ResNet50">A</button><button class="focus-btn" data-focus="dbla" aria-pressed="false" title="Focus DBLA-MobileNetV2">B</button></div><button id="heat-toggle" class="overlay-toggle" disabled aria-pressed="false" title="Toggle real Grad-CAM overlay"><i data-lucide="scan-line"></i><span>Heatmap</span></button></div>
+          <div id="scene"><div class="scene-fallback" id="scene-fallback" hidden><i data-lucide="box"></i><p>3D rendering isn't available on this device. Predictions and comparisons are still available below.</p></div><p id="scene-tip" role="status"></p></div>
+          <div class="axis-label"><span class="axis-icon"><i data-lucide="move-3d"></i></span><span id="scene-mode-hint">Specimen view</span></div>
+          <div class="scene-model-legend"><span><i class="key-resnet"></i> A · ResNet50</span><span><i class="key-dbla"></i> B · DBLA-MobileNetV2</span></div>
+        </div>
+        <div class="scene-foot"><span class="gesture"><i data-lucide="mouse-pointer-2"></i> Drag to orbit <span>·</span> Scroll to zoom</span><div class="view-controls" aria-label="3D camera controls"><button id="rotate-left" aria-label="Rotate left" title="Rotate left"><i data-lucide="rotate-ccw"></i></button><button id="rotate-right" aria-label="Rotate right" title="Rotate right"><i data-lucide="rotate-cw"></i></button><button id="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-lucide="zoom-in"></i></button><button id="zoom-out" aria-label="Zoom out" title="Zoom out"><i data-lucide="zoom-out"></i></button><span class="control-divider"></span><button id="reset-view" class="reset-button" title="Reset camera"><i data-lucide="focus"></i><span>Reset view</span></button></div><span class="engine-credit" title="Rendered with Three.js"><span data-brand="three"></span> Three.js</span></div>
+      </section>
+    </div>
+    <section class="results" aria-labelledby="result-title">
+      <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-rule"></span> LIVE INFERENCE</p><h2 id="result-title">Model predictions</h2></div><span id="agreement" class="state-pill"><i data-lucide="clock-3"></i> Awaiting image</span></div>
+      <div class="result-grid" id="results" aria-live="polite"></div>
+      <p class="fine results-note"><i data-lucide="info"></i><span>Live prediction times include image preprocessing and one forward pass. Grad-CAM is a class attribution technique, not disease segmentation.</span></p>
+    </section>
+    <section id="benchmark" class="benchmark panel">
+      <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-rule"></span> HELD-OUT EVALUATION</p><h2>Accuracy vs. efficiency</h2></div><span class="state-pill" id="benchmark-tag"><i data-lucide="shield-check"></i> Verified release pending</span></div>
+      <p id="benchmark-note" class="fine">Final benchmark results will appear once the trained models and their held-out evaluation are verified.</p>
+      <div class="benchmark-highlights" id="benchmark-highlights" hidden></div>
+      <div class="table-scroll"><table><thead><tr><th>Metric</th><th><span class="table-model"><i class="key-resnet"></i> ResNet50</span></th><th><span class="table-model"><i class="key-dbla"></i> DBLA-MobileNetV2</span></th></tr></thead><tbody id="benchmark-rows"></tbody></table></div>
+    </section>
+    <section id="research" class="research">
+      <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-rule"></span> RESEARCH FOUNDATIONS</p><h2>Two published approaches</h2></div><a class="secondary-button" href="https://github.com/Brainer-00/paddy-vision/tree/main/docs" target="_blank" rel="noopener"><i data-lucide="file-text"></i> Methodology <i data-lucide="arrow-up-right"></i></a></div>
+      <div class="paper-grid">
+        <article class="panel paper paper-a"><div class="paper-top"><span class="paper-model"><span class="paper-dot"></span> ResNet50</span><span class="publication"><span data-brand="ieee"></span> IEEE Access · 2025</span></div><h3>Exploring Deep Learning and Explainable AI for Precise Rice Leaf Disease Detection and Classification</h3><p>Residual feature extraction with a dense classification head. The shared RGB benchmark adapts the selected ResNet50 method to four classes.</p><a href="https://doi.org/10.1109/ACCESS.2025.3609671" target="_blank" rel="noopener">Read the paper <i data-lucide="arrow-up-right"></i></a></article>
+        <article class="panel paper paper-b"><div class="paper-top"><span class="paper-model"><span class="paper-dot"></span> DBLA-MobileNetV2</span><span class="publication"><span data-brand="ieee"></span> IEEE Access · 2026</span></div><h3>DBLA-MobileNetV2: Real-Time Rice Leaf Disease Detection on Edge Devices With Dual-Branch Lightweight Attention</h3><p>Shallow and deep MobileNetV2 features with squeeze-and-excitation attention, fused into a lightweight classifier.</p><a href="https://doi.org/10.1109/ACCESS.2026.3662799" target="_blank" rel="noopener">Read the paper <i data-lucide="arrow-up-right"></i></a></article>
+      </div>
+    </section>
+    <footer><a class="footer-brand" href="#experiment"><img src="/paddy-mark.svg" alt="" width="30" height="30"/> Paddy Vision <span>· Academic research prototype</span></a><div class="footer-links"><span class="stack-logos"><span data-brand="tensorflow" title="TensorFlow"></span><span data-brand="huggingface" title="Hugging Face deployment"></span><span data-brand="three" title="Three.js"></span></span><a href="/docs" target="_blank" rel="noopener"><i data-lucide="code-2"></i> API docs <i data-lucide="arrow-up-right"></i></a></div></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

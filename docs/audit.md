@@ -1,3 +1,5 @@
+> Historical pre-training review. For the completed experiment, see [final-results.md](final-results.md) and [the independent audit results](../results/benchmark-v2/audit.json).
+
 # Pre-training repository audit (v2)
 
 The project owner requested a detailed preflight audit before first full GPU training. No test predictions or final benchmark results were available during these protocol decisions.
