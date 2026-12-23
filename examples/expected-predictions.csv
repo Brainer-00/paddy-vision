@@ -1,0 +1,9 @@
+filename,true_label,resnet50_prediction,resnet50_confidence_percent,dbla_prediction,dbla_confidence_percent,original_path,sha256,group
+01_brown_spot_baseline.jpg,brown_spot,brown_spot,100.00,brown_spot,98.54,brown_spot/train-00000-of-00002-02726.jpg,3670193523f237957df29a8d5eb288274b1e0250714d78d7cbad7dc13fdf8116,2228
+02_healthy_baseline.jpg,healthy,healthy,100.00,healthy,98.50,healthy/train-00001-of-00002-02193.jpg,5e35e177b5ee686de55f3ad5f550856471db0c9976dc616414bacb9df8e0a52d,822
+03_leaf_blast_baseline.jpg,leaf_blast,leaf_blast,99.67,leaf_blast,98.52,leaf_blast/train-00001-of-00002-00620.jpg,0edc3db9531b712bdf20990f92bf28dcb9ad3a91f561a72a6196d38708b6a98c,2273
+04_tungro_baseline.jpg,tungro,tungro,99.96,tungro,98.57,tungro/train-00001-of-00002-04673.jpg,2c585327b5c8a0ebbf86a991ef27fefb51c366bd42f6927561f23deaa59a8e08,959
+05_brown_spot_challenge.jpg,brown_spot,healthy,90.70,brown_spot,87.30,brown_spot/train-00000-of-00002-02540.jpg,3801d71bf1c4ef0a8bee311653d04894007c780a4c2411a4083d87ab9bcde49d,1024
+06_healthy_challenge.jpg,healthy,healthy,87.46,leaf_blast,77.60,healthy/train-00001-of-00002-02948.jpg,13cdb0b25d8aa44a7689f654bb03121453c8011f393ded2719a672f7e94c1d76,2165
+07_leaf_blast_challenge.jpg,leaf_blast,brown_spot,82.48,leaf_blast,79.43,leaf_blast/train-00001-of-00002-00401.jpg,c19fa5bbdae1f707af0cc0eff9274cce020637c34b23f400c7526b817867dc03,1461
+08_tungro_challenge.jpg,tungro,tungro,98.68,brown_spot,83.49,tungro/train-00001-of-00002-04811.jpg,4e29a8ff00a4a4421e1f03ad882720ff701675f099d42de307828f6db2fcbe04,440

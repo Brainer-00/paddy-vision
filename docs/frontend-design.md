@@ -46,4 +46,6 @@ vectors matched saved Colab evidence, Grad-CAM was rendered, scene controls
 worked and the page showed the actual 96.37% / 90.56% benchmark. See
 [the integration test](../deployment_tests/trained_release.py) and its
 [recorded result](../results/benchmark-v2/integration.json). Public Space
-testing remains a separate deployment gate.
+testing remains a separate deployment gate. The latest review also verified eight
+selected held-out demo specimens and strengthened malformed response handling;
+see [final local validation](final-validation.md).

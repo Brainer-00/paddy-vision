@@ -17,6 +17,9 @@ and 2024–2026 filters also hold.
 The optional creative 3D bonus (up to five points) is subject to instructor
 judgment. No grade or perfect generalization is promised.
 
+The [final local validation](final-validation.md) confirms the implementation
+and sample predictions. Local success is not a public deployment.
+
 ## Final submission gates
 
 - [x] Both approved IEEE papers and public reference implementations cited.

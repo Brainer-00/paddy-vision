@@ -9,3 +9,5 @@ frontend/dist
 .venv
 .env*
 release-local
+
+examples/images

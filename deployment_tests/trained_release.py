@@ -6,6 +6,7 @@ local. Run from repository root after staging the model release and building UI.
 import argparse
 import csv
 import io
+import hashlib
 import json
 import os
 import subprocess
@@ -50,7 +51,7 @@ def run(bundle, release, data_root, browser=False, output=None):
              TF_NUM_INTRAOP_THREADS="2",TF_NUM_INTEROP_THREADS="2")
     host="http://127.0.0.1:7862"
     server=subprocess.Popen([sys.executable,"-m","uvicorn","deployment.api:app","--host","127.0.0.1","--port","7862"],env=env)
-    summary={"api_cases":0,"browser_viewports":[]}
+    summary={"api_cases":0,"sample_cases":0,"browser_viewports":[]}
     try:
         for _ in range(180):
             if server.poll() is not None:raise RuntimeError("API exited")
@@ -67,6 +68,18 @@ def run(bundle, release, data_root, browser=False, output=None):
                 assert response.status_code==200,response.text
                 check_prediction(response.json(),path,expected,True)
                 summary["api_cases"]+=1
+            sample_manifest = Path(__file__).resolve().parents[1]/"examples"/"expected-predictions.csv"
+            with sample_manifest.open(newline="", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    path=row["original_path"]
+                    data=(Path(data_root)/path).read_bytes()
+                    assert hashlib.sha256(data).hexdigest()==row["sha256"]
+                    for arch in ARCHS:
+                        assert expected[arch][path]["predicted"]==row[f"{arch}_prediction"]
+                    response=client.post("/api/v1/predict",files={"image":(row["filename"],data,"image/jpeg")},data={"explain":"true"})
+                    assert response.status_code==200,response.text
+                    check_prediction(response.json(),path,expected,True)
+                    summary["sample_cases"]+=1
             path=examples[0]["path"]
             response=client.post("/api/v1/predict",files={"image":("leaf.jpg",(Path(data_root)/path).read_bytes(),"image/jpeg")},data={"explain":"false"})
             assert response.status_code==200

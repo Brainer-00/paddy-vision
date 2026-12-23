@@ -25,10 +25,15 @@
 The dataset paper describes an open-source dataset release. However the
 actual [Kaggle competition data page](https://www.kaggle.com/competitions/paddy-disease-classification/data)
 lists its license as subject to competition rules; those terms could not be
-retrieved in the review. The [standardized dataset repository](https://github.com/ai-agriculture-circuits-and-systems/paddy_disease_classification)
+retrieved in the review (rules page rechecked 24 December 2026). The [standardized dataset repository](https://github.com/ai-agriculture-circuits-and-systems/paddy_disease_classification)
 states CC BY 4.0 but also directs users to check original terms. The pinned
 Hugging Face mirror has no explicit license field. These facts do **not** establish
 a blanket license for all original image files or trained artifacts.
+
+The eight demo specimen references and expected outputs are recorded in
+[examples](../examples/README.md); the hash-checked extractor recreates them
+locally without redistributing the original photographs. The README screenshots
+show only the original interface and schematic assets.
 
 The project keeps raw images, private prediction records, image-bearing
 Grad-CAM panels and training checkpoints out of Git and the staged release.

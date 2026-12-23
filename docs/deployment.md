@@ -97,11 +97,14 @@ This rehashes all 5,508 original images, recomputes metrics and paired
 statistics, and runs both exported models on all 826 test images. No GPU
 or retraining is necessary. The recorded run matched all 1,652 class
 predictions. To verify a staged local release with the actual browser/API,
-install httpx/Playwright and Chromium, build frontend, and run:
+install httpx/Playwright and Chromium, build frontend, and run (checks the eight
+[demonstration specimens](../examples/README.md) as well):
 
 ```sh
 python -m deployment_tests.trained_release /path/to/paddy-vision-inference-and-evidence.zip release-local/release.json --data-root data/raw --browser
 ```
+
+See [final local release validation](final-validation.md) for the latest recorded checks.
 
 ## Technical references
 - [Hugging Face Docker Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-docker)
