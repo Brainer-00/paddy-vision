@@ -2,7 +2,18 @@
 
 A comparative study of two IEEE Access rice-leaf classifiers: **ResNet50** and **DBLA-MobileNetV2**. Both models are fine-tuned on the same four-class dataset, with a Three.js laboratory for comparing predictions, class probabilities and Grad-CAM explanations.
 
-![Paddy Vision home page](docs/assets/home.jpg)
+<p>
+  <a href="https://brainer-00-paddy-vision.hf.space/"><img src="frontend/public/paddy-mark.svg" alt="Paddy Vision logo" width="44"></a>
+  &nbsp;<strong><a href="https://brainer-00-paddy-vision.hf.space/">Open Paddy Vision ↗</a></strong>
+  &nbsp;·&nbsp; <a href="https://brainer-00-paddy-vision.hf.space/lab/">Live lab</a>
+  &nbsp;·&nbsp; <a href="https://brainer-00-paddy-vision.hf.space/docs">API docs</a>
+</p>
+
+[![Paddy Vision home page — open the live site](docs/assets/home.jpg)](https://brainer-00-paddy-vision.hf.space/)
+
+**Hugging Face:** [Space](https://huggingface.co/spaces/brainer-00/paddy-vision) · [ResNet50 model](https://huggingface.co/brainer-00/paddy-vision-resnet50) · [DBLA-MobileNetV2 model](https://huggingface.co/brainer-00/paddy-vision-dbla) · [Health status](https://brainer-00-paddy-vision.hf.space/api/v1/health)
+
+The public Docker Space serves the website and real dual-model inference API on CPU Basic. It may take a moment to wake after inactivity.
 
 ## Results
 
@@ -22,12 +33,12 @@ ResNet50 is more accurate on this split; DBLA is smaller and approximately four 
 
 | Research & methods | Interactive 3D laboratory |
 |---|---|
-| [Paper comparison](docs/papers.md), [mathematical formulation](docs/mathematics.md), interactive results and architecture | Upload a leaf, compare both live models, inspect confidence and class attribution, rotate, zoom and toggle overlays |
+| [Papers](https://brainer-00-paddy-vision.hf.space/research/), [models & math](https://brainer-00-paddy-vision.hf.space/methods/), and [results](https://brainer-00-paddy-vision.hf.space/results/) | [Open the live lab](https://brainer-00-paddy-vision.hf.space/lab/) to upload a leaf, compare both models, inspect confidence and Grad-CAM, rotate and zoom |
 | ![Benchmark page](docs/assets/benchmark.jpg) | ![Three.js architecture view](docs/assets/architecture.jpg) |
 
 ## Run locally
 
-Python 3.12, Node.js 22+, and the verified inference export are needed for live predictions. Download the final archive from the project owner's Google Drive (PaddyVision → benchmark-v2-seed42 → evaluations → 20261223T205001Z), into your own Downloads folder. The archive is 201,154,458 bytes; its receipt is committed here for verification. No original laptop or training environment is needed. Create and activate a Python virtual environment, then from the repository root:
+Use Python 3.12 and Node.js 22+. The published inference weights are now available directly from Hugging Face, so there is no need for the private Drive archive or retraining. Create and activate a Python virtual environment, then from the repository root:
 
 ```sh
 pip install -r deployment/requirements.txt httpx
@@ -35,16 +46,16 @@ cd frontend
 npm ci
 npm run build
 cd ..
-python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local --receipt deployment/export.receipt.json
+hf download brainer-00/paddy-vision release.json --repo-type space --revision 0ae8b14c74b7eb3bc6cb145486753cfc135c6257 --local-dir release-local
 ```
 
-Set `PADDY_RELEASE` to the absolute path of `release-local/release.json` (PowerShell: `$env:PADDY_RELEASE=(Resolve-Path release-local/release.json).Path`), then run:
+The pinned release descriptor specifies both model revisions and their SHA-256 checksums. Set `PADDY_RELEASE` to the absolute path of `release-local/release.json` (PowerShell: `$env:PADDY_RELEASE=(Resolve-Path release-local/release.json).Path`), then run:
 
 ```sh
 python -m uvicorn deployment.api:app --host 127.0.0.1 --port 7860
 ```
 
-Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the API. Without the verified weights, the site shows archived benchmark data but disables prediction; it never fabricates results.
+Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the API. On first launch, both weights are downloaded and integrity-checked automatically. Without the verified weights, prediction remains disabled. For offline staging from the verified archive, see the deployment guide.
 
 - [Eight test images](examples/images/) — four baseline and four challenge specimens, ready to upload in the live lab. [Expected predictions](docs/final-validation.md#demonstration-specimens).
 - [Deployment and API guide](docs/deployment.md) — stage weights, test the API and prepare a Hugging Face Docker Space.
@@ -67,6 +78,6 @@ Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the A
 - Mahmud et al., *Exploring Deep Learning and Explainable AI for Precise Rice Leaf Disease Detection and Classification*, IEEE Access (2025), [paper](https://ieeexplore.ieee.org/document/11162500/).
 - Taşcı, *DBLA-MobileNetV2: Real-Time Rice Leaf Disease Detection on Edge Devices with Dual-Branch Lightweight Attention*, IEEE Access (2026), [paper](https://doi.org/10.1109/ACCESS.2026.3662799).
 
-[Protocol](docs/protocol.md) · [Validation](docs/final-validation.md) · [Assignment checklist](docs/requirements-checklist.md) · [Report draft](docs/report.md) · [Sources and credits](docs/credits.md)
+[Protocol](docs/protocol.md) · [Validation](docs/final-validation.md) · [Original assignment checklist](docs/requirements-checklist.md) · [Report draft](docs/report.md) · [Sources and credits](docs/credits.md)
 
-**Release status:** trained models and local app validated; public Hugging Face model repositories and Space, final PDF, presentation and demo recording are pending. This is a four-class research prototype, not a field-validated diagnostic tool. The eight demo photographs are included with project-owner-confirmed permission; the full dataset, private model archives and tokens are excluded from Git.
+**Release status (24 December 2026):** both models and the public Docker Space are live; all eight audited specimens, Grad-CAM, API error handling, and desktop/mobile interaction have passed deployment checks. The final 6–10 page PDF report, 10-minute presentation and 2–3 minute demo recording remain submission deliverables. This is a four-class research prototype, not a field-validated diagnostic tool. The eight demo photographs are included with project-owner-confirmed permission; the full dataset, private model archives and tokens are excluded from Git.
