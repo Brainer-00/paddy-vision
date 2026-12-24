@@ -10,6 +10,10 @@ const pages = {
   '/results/': 'Results',
 };
 const repo = 'https://github.com/Brainer-00/paddy-vision';
+const site = 'https://brainer-00-paddy-vision.hf.space';
+const shareDescription = 'Compare two IEEE rice leaf classifiers using a live 3D lab, Grad-CAM explanations and an audited shared benchmark.';
+const shareImage = site + '/social-preview.png';
+const shareImageAlt = 'Paddy Vision: two rice leaf classifiers, live 3D lab, ResNet50 96.37% and DBLA-MobileNetV2 90.56% held-out accuracy.';
 const read = (path) => readFileSync(path, 'utf8');
 
 // Compile only the trusted project notes. Rendering here keeps KaTeX JS out of the browser.
@@ -78,6 +82,7 @@ export default defineConfig({
         order: 'pre',
         handler(content, ctx) {
           const path = ctx.path.replace(/index\.html$/, '');
+          const shareTitle = path === '/' ? 'Paddy Vision — One leaf. Two models.' : `${pages[path].replace('&', '&amp;')} · Paddy Vision`;
           const nav = Object.entries(pages)
             .map(
               ([url, name]) =>
@@ -90,6 +95,23 @@ export default defineConfig({
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Compare ResNet50 and DBLA-MobileNetV2 on rice leaf photographs. Inspect the papers, equations and measured trade-offs.">
   <title>${pages[path]} · Paddy Vision</title><link rel="icon" href="/paddy-mark.svg">
+  <link rel="canonical" href="${site}${path}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Paddy Vision">
+  <meta property="og:title" content="${shareTitle}">
+  <meta property="og:description" content="${shareDescription}">
+  <meta property="og:url" content="${site}${path}">
+  <meta property="og:image" content="${shareImage}">
+  <meta property="og:image:secure_url" content="${shareImage}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="${shareImageAlt}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${shareTitle}">
+  <meta name="twitter:description" content="${shareDescription}">
+  <meta name="twitter:image" content="${shareImage}">
+  <meta name="twitter:image:alt" content="${shareImageAlt}">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('paddy-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
   <link href="/src/base.css" rel="stylesheet"></head>
   <body id="top"><a class="skip" href="#content">Skip to content</a>
@@ -104,3 +126,4 @@ export default defineConfig({
     },
   ],
 });
+
