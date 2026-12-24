@@ -17,5 +17,3 @@ frontend/dist/
 release-local/
 *.zip
 
-# Locally recreated dataset specimens
-examples/images/

@@ -27,7 +27,7 @@ ResNet50 is more accurate on this split; DBLA is smaller and approximately four 
 
 ## Run locally
 
-Python 3.12, Node.js 22+, and a verified private inference export are needed for live predictions. Create and activate a Python virtual environment, then from the repository root:
+Python 3.12, Node.js 22+, and the verified inference export are needed for live predictions. Download the final archive from the project owner's Google Drive (PaddyVision → benchmark-v2-seed42 → evaluations → 20261223T205001Z), into your own Downloads folder. The archive is 201,154,458 bytes; its receipt is committed here for verification. No original laptop or training environment is needed. Create and activate a Python virtual environment, then from the repository root:
 
 ```sh
 pip install -r deployment/requirements.txt httpx
@@ -35,7 +35,7 @@ cd frontend
 npm ci
 npm run build
 cd ..
-python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local
+python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local --receipt deployment/export.receipt.json
 ```
 
 Set `PADDY_RELEASE` to the absolute path of `release-local/release.json` (PowerShell: `$env:PADDY_RELEASE=(Resolve-Path release-local/release.json).Path`), then run:
@@ -46,7 +46,7 @@ python -m uvicorn deployment.api:app --host 127.0.0.1 --port 7860
 
 Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the API. Without the verified weights, the site shows archived benchmark data but disables prediction; it never fabricates results.
 
-- [Eight test examples](examples/README.md) — baseline and challenge specimens, exact hashes and expected predictions; recreate the photos locally.
+- [Eight test images](examples/images/) — four baseline and four challenge specimens, ready to upload in the live lab. [Expected predictions](docs/final-validation.md#demonstration-specimens).
 - [Deployment and API guide](docs/deployment.md) — stage weights, test the API and prepare a Hugging Face Docker Space.
 - [Training notebook](notebooks/benchmark.ipynb) and [reproduction guide](docs/reproduce.md) — no retraining needed for the audited release.
 
@@ -59,7 +59,7 @@ Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the A
 | `frontend/` | All web pages, Three.js scenes, styles and JS tests |
 | `deployment/` | API, release verification and Space packaging |
 | `tests/`, `deployment_tests/` | ML, API and browser validation |
-| `examples/`, `results/` | Demo manifest and measured evidence |
+| `examples/`, `results/` | Demo photographs and measured evidence |
 | `docs/` | Research, math, reports and setup |
 
 ## Research and submission
@@ -69,4 +69,4 @@ Open http://127.0.0.1:7860/ for the site or http://127.0.0.1:7860/docs for the A
 
 [Protocol](docs/protocol.md) · [Validation](docs/final-validation.md) · [Assignment checklist](docs/requirements-checklist.md) · [Report draft](docs/report.md) · [Sources and credits](docs/credits.md)
 
-**Release status:** trained models and local app validated; public Hugging Face model repositories and Space, final PDF, presentation and demo recording are pending. This is a four-class research prototype, not a field-validated diagnostic tool. Dataset images, private model archives and tokens are excluded from Git.
+**Release status:** trained models and local app validated; public Hugging Face model repositories and Space, final PDF, presentation and demo recording are pending. This is a four-class research prototype, not a field-validated diagnostic tool. The eight demo photographs are included with project-owner-confirmed permission; the full dataset, private model archives and tokens are excluded from Git.

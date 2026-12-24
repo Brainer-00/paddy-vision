@@ -30,12 +30,13 @@ states CC BY 4.0 but also directs users to check original terms. The pinned
 Hugging Face mirror has no explicit license field. These facts do **not** establish
 a blanket license for all original image files or trained artifacts.
 
-The eight demo specimen references and expected outputs are recorded in
-[examples](../examples/README.md); the hash-checked extractor recreates them
-locally without redistributing the original photographs. The README screenshots
+The project owner reports permission to use the eight demonstration
+photographs for this academic project. The exact original photographs are
+[committed here](../examples/images/); their expected outputs are recorded in
+[the validation report](final-validation.md#demonstration-specimens). The README screenshots
 show only the original interface and schematic assets.
 
-The project keeps raw images, private prediction records, image-bearing
+Except for the eight demonstration specimens, the project keeps raw images, private prediction records, image-bearing
 Grad-CAM panels and training checkpoints out of Git and the staged release.
 The Hub upload contains independently fine-tuned inference weights and
 attributed metadata only. Confirm that the original terms permit public model

@@ -30,7 +30,7 @@ display/runtime rounding differences are normal). Both classifiers correctly
 predict all four baseline examples; on the four purpose-selected disagreement
 examples, each predicts two correctly. These are useful examples of real
 model errors, not bugs in inference or a representative accuracy estimate.
-See [specimen manifest and expected outcomes](../examples/README.md).
+See the [eight original specimens](../examples/images/), with expected outcomes below.
 
 ## Deliberate scope decisions
 
@@ -39,11 +39,26 @@ See [specimen manifest and expected outcomes](../examples/README.md).
   removal of referenced evidence; the README is shortened with full
   reproduction instructions moved into [reproduce.md](reproduce.md).
 - Malformed response confidence, missing models and explanation timing are
-  rejected before rendering. Generated demo images are ignored by Git/Docker.
-- The exact original images are re-created locally rather than redistributed
-  until the original data terms are verified. Documentation screenshots use
+  rejected before rendering. The eight demo images are committed to Git and excluded from the Docker image.
+- The project owner subsequently confirmed permission for the eight original
+  images, which are included for the course demonstration. Documentation screenshots use
   only the original UI and schematic assets.
 - No software test establishes perfect accuracy, absence of all bugs, or
   performance on novel field conditions. Public Hugging Face model artifacts,
   Space build and live API, plus final report, slides and video, remain
   separate release/submission gates.
+
+## Demonstration specimens
+
+These are intentionally selected test images, not a representative eight-image accuracy benchmark.
+
+| Specimen | True class | ResNet50 | DBLA-MobileNetV2 |
+|---|---|---|---|
+| [01_brown_spot_baseline.jpg](../examples/images/01_brown_spot_baseline.jpg) | brown_spot | brown_spot (100.00%) | brown_spot (98.54%) |
+| [02_healthy_baseline.jpg](../examples/images/02_healthy_baseline.jpg) | healthy | healthy (100.00%) | healthy (98.50%) |
+| [03_leaf_blast_baseline.jpg](../examples/images/03_leaf_blast_baseline.jpg) | leaf_blast | leaf_blast (99.67%) | leaf_blast (98.52%) |
+| [04_tungro_baseline.jpg](../examples/images/04_tungro_baseline.jpg) | tungro | tungro (99.96%) | tungro (98.57%) |
+| [05_brown_spot_challenge.jpg](../examples/images/05_brown_spot_challenge.jpg) | brown_spot | healthy (90.70%) | brown_spot (87.30%) |
+| [06_healthy_challenge.jpg](../examples/images/06_healthy_challenge.jpg) | healthy | healthy (87.46%) | leaf_blast (77.60%) |
+| [07_leaf_blast_challenge.jpg](../examples/images/07_leaf_blast_challenge.jpg) | leaf_blast | brown_spot (82.48%) | leaf_blast (79.43%) |
+| [08_tungro_challenge.jpg](../examples/images/08_tungro_challenge.jpg) | tungro | tungro (98.68%) | brown_spot (83.49%) |

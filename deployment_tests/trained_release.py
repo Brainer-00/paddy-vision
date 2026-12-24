@@ -20,6 +20,26 @@ from paddy import CLASSES
 from deployment.release import ARCHS
 
 
+SAMPLE_IMAGES = (
+    ('01_brown_spot_baseline.jpg', 'brown_spot/train-00000-of-00002-02726.jpg',
+     '3670193523f237957df29a8d5eb288274b1e0250714d78d7cbad7dc13fdf8116'),
+    ('02_healthy_baseline.jpg', 'healthy/train-00001-of-00002-02193.jpg',
+     '5e35e177b5ee686de55f3ad5f550856471db0c9976dc616414bacb9df8e0a52d'),
+    ('03_leaf_blast_baseline.jpg', 'leaf_blast/train-00001-of-00002-00620.jpg',
+     '0edc3db9531b712bdf20990f92bf28dcb9ad3a91f561a72a6196d38708b6a98c'),
+    ('04_tungro_baseline.jpg', 'tungro/train-00001-of-00002-04673.jpg',
+     '2c585327b5c8a0ebbf86a991ef27fefb51c366bd42f6927561f23deaa59a8e08'),
+    ('05_brown_spot_challenge.jpg', 'brown_spot/train-00000-of-00002-02540.jpg',
+     '3801d71bf1c4ef0a8bee311653d04894007c780a4c2411a4083d87ab9bcde49d'),
+    ('06_healthy_challenge.jpg', 'healthy/train-00001-of-00002-02948.jpg',
+     '13cdb0b25d8aa44a7689f654bb03121453c8011f393ded2719a672f7e94c1d76'),
+    ('07_leaf_blast_challenge.jpg', 'leaf_blast/train-00001-of-00002-00401.jpg',
+     'c19fa5bbdae1f707af0cc0eff9274cce020637c34b23f400c7526b817867dc03'),
+    ('08_tungro_challenge.jpg', 'tungro/train-00001-of-00002-04811.jpg',
+     '4e29a8ff00a4a4421e1f03ad882720ff701675f099d42de307828f6db2fcbe04'),
+)
+
+
 def evidence(bundle):
     with zipfile.ZipFile(bundle) as z:
         predictions = {
@@ -68,18 +88,14 @@ def run(bundle, release, data_root, browser=False, output=None):
                 assert response.status_code==200,response.text
                 check_prediction(response.json(),path,expected,True)
                 summary["api_cases"]+=1
-            sample_manifest = Path(__file__).resolve().parents[1]/"examples"/"expected-predictions.csv"
-            with sample_manifest.open(newline="", encoding="utf-8") as f:
-                for row in csv.DictReader(f):
-                    path=row["original_path"]
-                    data=(Path(data_root)/path).read_bytes()
-                    assert hashlib.sha256(data).hexdigest()==row["sha256"]
-                    for arch in ARCHS:
-                        assert expected[arch][path]["predicted"]==row[f"{arch}_prediction"]
-                    response=client.post("/api/v1/predict",files={"image":(row["filename"],data,"image/jpeg")},data={"explain":"true"})
-                    assert response.status_code==200,response.text
-                    check_prediction(response.json(),path,expected,True)
-                    summary["sample_cases"]+=1
+            sample_dir = Path(__file__).resolve().parents[1]/"examples"/"images"
+            for filename, path, sha256 in SAMPLE_IMAGES:
+                data=(sample_dir/filename).read_bytes()
+                assert hashlib.sha256(data).hexdigest()==sha256
+                response=client.post("/api/v1/predict",files={"image":(filename,data,"image/jpeg")},data={"explain":"true"})
+                assert response.status_code==200,response.text
+                check_prediction(response.json(),path,expected,True)
+                summary["sample_cases"]+=1
             path=examples[0]["path"]
             response=client.post("/api/v1/predict",files={"image":("leaf.jpg",(Path(data_root)/path).read_bytes(),"image/jpeg")},data={"explain":"false"})
             assert response.status_code==200

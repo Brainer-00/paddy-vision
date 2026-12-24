@@ -43,19 +43,47 @@ uvicorn deployment.api:app --host 127.0.0.1 --port 7860
 
 Open http://127.0.0.1:7860/ and http://127.0.0.1:7860/docs. The release template intentionally does not contain trained models; the UI shows audited archived research metrics, but Analyze stays disabled until both weights are loaded. To serve real local models, first stage a verified export and set `PADDY_RELEASE` to the generated release JSON (absolute path). Run `python -m deployment_tests.real_models` for the slower actual-architecture inference smoke test. It uses random weights, not trained research weights.
 
+## Move to another computer (Windows PowerShell)
+
+Install Git, Python 3.12 and Node.js 22 or newer. Download the final ZIP from the
+project owner's Google Drive folder `PaddyVision/benchmark-v2-seed42/evaluations/20261223T205001Z/`
+using an account with access. The owner can download it directly on the new
+computer; no transfer from the original laptop or retraining is required.
+The archive must be exactly 201,154,458 bytes. The verified receipt is in this repository.
+
+```powershell
+git clone https://github.com/Brainer-00/paddy-vision.git
+cd paddy-vision
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r deployment/requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+.venv\Scripts\python.exe -m deployment.release stage "$env:USERPROFILE\Downloads\paddy-vision-inference-and-evidence.zip" release-local --receipt deployment/export.receipt.json
+$env:PADDY_RELEASE=(Resolve-Path release-local/release.json).Path
+.venv\Scripts\python.exe -m uvicorn deployment.api:app --host 127.0.0.1 --port 7860
+```
+
+Visit http://127.0.0.1:7860/ and use the images in `examples/images/`.
+On subsequent launches only set `PADDY_RELEASE` and start Uvicorn; run
+`npm run build` again after frontend changes. The local archive and staged
+weights are ignored by Git; the future Hugging Face model repositories will
+provide a separate versioned distribution mechanism.
+
 ## Publishing procedure — final audited export
 
 1. Preserve the complete ZIP and adjacent receipt privately. The audit has passed
    (see [audit.json](../results/benchmark-v2/audit.json)). Verify model and
    dataset terms before sharing derived artifacts; see [credits.md](credits.md).
    No original dataset images, predictions or attribution example images are
-   uploaded by the following staging process. The original archive is located
+   uploaded by the following model staging process. The original archive is located
    under Drive/PaddyVision/benchmark-v2-seed42/evaluations/20261223T205001Z/;
    no new training is required.
 2. From this branch, run:
 
    ```sh
-   python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local
+   python -m deployment.release stage /path/to/paddy-vision-inference-and-evidence.zip release-local --receipt deployment/export.receipt.json
    ```
 
    This verifies the receipt and exact archive hash against the independent full-replay audit, the inventory, every archive checksum, pinned split digest, completed states, prediction/model hashes, metrics and metadata. It stages only two model directories and a release descriptor. It does not authenticate the original experiment against maliciously fabricated evidence; independently inspect the run and reproduce a sample prediction. The deployment expects the primary v2 RGB benchmark and 826 test examples, not the old training archive.
@@ -98,7 +126,7 @@ statistics, and runs both exported models on all 826 test images. No GPU
 or retraining is necessary. The recorded run matched all 1,652 class
 predictions. To verify a staged local release with the actual browser/API,
 install httpx/Playwright and Chromium, build frontend, and run (checks the eight
-[demonstration specimens](../examples/README.md) as well):
+[demonstration specimens](../examples/images/) as well):
 
 ```sh
 python -m deployment_tests.trained_release /path/to/paddy-vision-inference-and-evidence.zip release-local/release.json --data-root data/raw --browser
